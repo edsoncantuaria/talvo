@@ -237,26 +237,24 @@ onMounted(() => { void guard(loadAll); });
     </nav>
 
     <p v-if="error" class="aviso aviso-erro" role="alert">{{ error }}</p>
-    <p v-if="notice" class="aviso aviso-ok toast-linha" role="status">
+    <div v-if="notice" class="toast-flutuante" role="status">
       <span>{{ notice }}</span>
       <button v-if="toastAction" type="button" class="link" @click="toastAction.run(); notice = ''">{{ toastAction.label }}</button>
       <button type="button" class="link" aria-label="×" @click="notice = ''">×</button>
-    </p>
+    </div>
 
     <section v-if="tab === 'groups'">
       <div class="linha-titulo">
         <h1>{{ t.groups }}</h1>
         <span v-if="scan" class="meta">
-          {{ scan.folderLabel ?? "" }} · {{ fmtDate(scan.startedAt) }} ·
-          {{ scan.scanned }} {{ t.scannedFiles }} ·
-          <strong>{{ bytes(scan.wastedBytes, locale) }} {{ t.wasted }}</strong>
+          {{ scan.folderLabel ?? "" }} · {{ fmtDate(scan.startedAt) }}
         </span>
         <span class="espaco" />
         <button
           type="button" class="btn btn-primario" :disabled="selected.size === 0"
           @click="confirmOpen = true"
         >
-          {{ t.moveToQuarantine }} ({{ bytes(selectedBytes, locale) }})
+          {{ t.moveToQuarantine }}
         </button>
       </div>
       <div class="barra-filtro">
@@ -360,7 +358,7 @@ onMounted(() => { void guard(loadAll); });
               <td>{{ fmtDate(lastScanOf(folder.id)?.startedAt ?? null) }}</td>
               <td class="num">{{ lastScanOf(folder.id) ? bytes(lastScanOf(folder.id)?.wastedBytes ?? 0, locale) : "—" }}</td>
               <td class="acoes">
-                <button type="button" class="btn btn-primario btn-pequeno" :disabled="scanningId === folder.id" @click="scanFolder(folder)">
+                <button type="button" class="btn btn-vazado btn-pequeno" :disabled="scanningId === folder.id" @click="scanFolder(folder)">
                   {{ scanningId === folder.id ? t.scanning : t.scanNow }}
                 </button>
                 <span class="menu-wrap">
@@ -403,11 +401,7 @@ onMounted(() => { void guard(loadAll); });
 
     <section v-else-if="tab === 'report' && report">
       <div class="linha-titulo"><h1>{{ t.report }}</h1></div>
-      <dl class="resumo">
-        <div><dt>{{ t.scansDone }}</dt><dd>{{ report.totals.scans }}</dd></div>
-        <div><dt>{{ t.currentWaste }}</dt><dd>{{ bytes(report.totals.wasted, locale) }}</dd></div>
-        <div><dt>{{ t.recovered }}</dt><dd>{{ bytes(report.totals.quarantinedBytes, locale) }} ({{ report.totals.quarantinedItems }})</dd></div>
-      </dl>
+      <p class="linha-resumo">{{ t.scansDone }}: {{ report.totals.scans }} · {{ t.currentWaste }}: {{ bytes(report.totals.wasted, locale) }} · {{ t.recovered }}: {{ bytes(report.totals.quarantinedBytes, locale) }} ({{ report.totals.quarantinedItems }})</p>
       <h2>{{ t.history }}</h2>
       <div class="tabela-wrap">
         <table class="tabela">
@@ -470,29 +464,35 @@ onMounted(() => { void guard(loadAll); });
 
     <UiModal v-if="folderOpen" :title="t.addFolder" @close="folderOpen = false">
       <div class="formulario">
-        <label>{{ t.folderLabel }}<input v-model="folderForm.label" type="text" /></label>
-        <label>{{ t.folderPath }}<input v-model="folderForm.path" type="text" class="mono" /></label>
-        <span class="rotulo">{{ t.rule }} <InfoTip :text="t.infoRule" /></span>
-        <UiSelect
-          v-model="folderForm.rule" :label="t.rule"
-          :options="[
-            { value: 'newest', label: t.ruleNewest },
-            { value: 'oldest', label: t.ruleOldest },
-            { value: 'preferred', label: t.rulePreferred },
-          ]"
-        />
-        <label v-if="folderForm.rule === 'preferred'">{{ t.preferredPath }}<input v-model="folderForm.preferredPath" type="text" class="mono" /></label>
-        <span class="rotulo">{{ t.schedule }}</span>
-        <UiSelect
-          v-model="folderForm.schedule" :label="t.schedule"
-          :options="[
-            { value: 'none', label: t.scheduleNone },
-            { value: 'daily', label: t.scheduleDaily },
-            { value: 'weekly', label: t.scheduleWeekly },
-          ]"
-        />
-        <label v-if="folderForm.schedule !== 'none'">{{ t.scheduleTime }}<input v-model="folderForm.scheduleTime" type="text" placeholder="03:00" /></label>
-        <label>{{ t.minSize }}<input v-model="folderForm.minSize" type="text" inputmode="numeric" /></label>
+        <fieldset class="secao-form">
+          <legend>{{ t.folderSection }}</legend>
+          <label>{{ t.folderLabel }}<input v-model="folderForm.label" type="text" /></label>
+          <label>{{ t.folderPath }}<input v-model="folderForm.path" type="text" class="mono" /></label>
+        </fieldset>
+        <fieldset class="secao-form">
+          <legend>{{ t.scheduleSection }}</legend>
+          <span class="rotulo">{{ t.rule }} <InfoTip :text="t.infoRule" /></span>
+          <UiSelect
+            v-model="folderForm.rule" :label="t.rule"
+            :options="[
+              { value: 'newest', label: t.ruleNewest },
+              { value: 'oldest', label: t.ruleOldest },
+              { value: 'preferred', label: t.rulePreferred },
+            ]"
+          />
+          <label v-if="folderForm.rule === 'preferred'">{{ t.preferredPath }}<input v-model="folderForm.preferredPath" type="text" class="mono" /></label>
+          <span class="rotulo">{{ t.schedule }}</span>
+          <UiSelect
+            v-model="folderForm.schedule" :label="t.schedule"
+            :options="[
+              { value: 'none', label: t.scheduleNone },
+              { value: 'daily', label: t.scheduleDaily },
+              { value: 'weekly', label: t.scheduleWeekly },
+            ]"
+          />
+          <label v-if="folderForm.schedule !== 'none'">{{ t.scheduleTime }}<input v-model="folderForm.scheduleTime" type="text" placeholder="03:00" /></label>
+          <label>{{ t.minSize }}<input v-model="folderForm.minSize" type="text" inputmode="numeric" /></label>
+        </fieldset>
         <div class="modal-acoes">
           <button type="button" class="btn btn-vazado" @click="folderOpen = false">{{ t.cancel }}</button>
           <button type="button" class="btn btn-primario" @click="saveFolder">{{ t.save }}</button>

@@ -43,16 +43,26 @@ test("fluxo completo: grupos, quarentena com modal, restauração e Pix parcial"
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Sim, mover para a quarentena" }).click();
   await expect(page.getByText(/→ Quarentena/)).toBeVisible();
+  await expect(page.locator(".toast-flutuante")).toBeVisible();
   expect(existsSync(join(seeded.empresa, "backup", "contrato-2026 (1).pdf"))).toBe(true);
   expect(existsSync(join(seeded.empresa, "contratos", "contrato-2026.pdf"))).toBe(false);
 
   await page.getByRole("button", { name: "Ver quarentena" }).click();
   await expect(page.getByRole("heading", { name: /Quarentena/ })).toBeVisible();
   await page.getByRole("button", { name: "Restaurar" }).first().click();
-  await expect(page.getByText("Salvei.")).toBeVisible();
+  await expect(page.getByText("Salvo.")).toBeVisible();
 
   await page.getByRole("button", { name: "Economia" }).click();
   await expect(page.getByText("Histórico de varreduras")).toBeVisible();
+  await expect(page.locator(".resumo")).toHaveCount(0);
+  await expect(page.getByText(/Varreduras concluídas:/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Pastas" }).click();
+  await expect(page.getByRole("button", { name: "Varrer agora" }).first()).toHaveClass(/btn-vazado/);
+  await page.getByRole("button", { name: "Autorizar uma pasta" }).first().click();
+  await expect(page.getByRole("dialog")).toContainText("Pasta");
+  await expect(page.getByRole("dialog")).toContainText("Regra e agendamento");
+  await page.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
 
   await page.getByRole("button", { name: "Plano e faturas" }).click();
   await page.getByRole("button", { name: "Pagar", exact: true }).first().click();

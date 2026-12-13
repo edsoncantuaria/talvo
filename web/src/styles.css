@@ -226,15 +226,13 @@ td .arquivos { min-width: 360px; }
   border-radius: 4px; padding: 1px 6px; color: var(--tinta-2); white-space: nowrap;
 }
 .selo-keep { color: var(--ok); }
-.regua-mini { display: block; height: 3px; background: var(--linha); border-radius: 2px; margin-top: 5px; min-width: 72px; }
+.regua-mini { display: block; height: 5px; background: var(--linha); border-radius: 3px; margin-top: 6px; min-width: 96px; }
 .regua-mini span { display: block; height: 100%; background: var(--acento); border-radius: 2px; }
 .acoes { white-space: nowrap; }
 .acoes .btn + .btn { margin-left: 6px; }
 
 /* resumo / faturas */
-.resumo { display: flex; gap: 36px; flex-wrap: wrap; margin: 6px 0 26px; }
-.resumo dt { color: var(--tinta-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-.resumo dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; }
+.linha-resumo { font-size: 12px; color: var(--tinta-2); margin: 6px 0 18px; }
 .fatura {
   background: var(--superficie); border: 1px solid var(--linha);
   border-radius: 6px; padding: 14px 16px; margin-bottom: 12px;
@@ -299,7 +297,6 @@ td .arquivos { min-width: 360px; }
   .tabela-grupos td { padding: 10px 8px; }
   .barra-filtro .busca { flex: 1 1 100%; }
   .linha-titulo .btn-primario { width: 100%; }
-  .resumo { gap: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -314,8 +311,15 @@ td .arquivos { min-width: 360px; }
 .chip-filtro.ativa { color: var(--tinta); font-weight: 600; border-color: var(--acento); box-shadow: inset 0 -2px 0 var(--acento); }
 .grupo-nome { background: none; border: 0; padding: 4px 0; color: inherit; display: inline-flex; gap: 8px; align-items: center; text-align: left; overflow-wrap: anywhere; }
 .linha-detalhe td { background: var(--fundo); }
-.toast-linha { display: flex; align-items: center; gap: 14px; }
-.toast-linha .link { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.toast-flutuante {
+  position: fixed; right: 16px; bottom: 16px; z-index: 60;
+  display: flex; align-items: center; gap: 14px;
+  background: var(--superficie); border: 1px solid var(--linha); border-left: 2px solid var(--ok);
+  border-radius: var(--raio); padding: 10px 14px; max-width: min(480px, calc(100vw - 32px));
+}
+.toast-flutuante .link { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.secao-form { border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px; margin: 0 0 12px; display: grid; gap: 10px; }
+.secao-form legend { font-weight: 600; padding: 0 6px; }
 .menu-wrap { position: relative; display: inline-block; margin-left: 6px; }
 .menu-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; background: var(--superficie); border: 1px solid var(--linha); border-radius: 6px; box-shadow: 0 8px 24px rgba(26,29,33,.08); padding: 4px; min-width: 160px; display: grid; }
 .menu-pop button { background: none; border: 0; text-align: left; padding: 8px 10px; border-radius: 4px; color: var(--tinta); min-height: 36px; }

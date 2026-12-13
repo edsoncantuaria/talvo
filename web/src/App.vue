@@ -6,7 +6,7 @@ import { LANGS, MESSAGES } from "./i18n";
 import type { Lang } from "./i18n";
 import Landing from "./components/Landing.vue";
 import Panel from "./components/Panel.vue";
-import UiSelect from "./components/UiSelect.vue";
+import LanguagePicker from "./components/LanguagePicker.vue";
 
 const lang = ref<Lang>((localStorage.getItem("talvo-lang") as Lang) || "pt");
 const t = computed(() => MESSAGES[lang.value]);
@@ -93,10 +93,9 @@ onMounted(async () => {
         <span v-if="company" class="marca-empresa">{{ company.name }}</span>
       </button>
       <span class="espaco" />
-      <UiSelect
-        :model-value="lang" label="Idioma / Language / Idioma"
-        :options="LANGS.map((l) => ({ value: l.code, label: l.label }))"
-        @update:model-value="setLang"
+      <LanguagePicker
+        :value="lang" label="Idioma / Language / Idioma"
+        @change="setLang"
       />
       <button v-if="user" type="button" class="btn btn-vazado btn-pequeno" @click="logout">{{ t.logout }}</button>
       <button v-else-if="view === 'landing'" type="button" class="btn btn-fantasma-claro btn-pequeno" @click="view = 'login'">{{ t.haveAccount }}</button>

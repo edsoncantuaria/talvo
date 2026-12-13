@@ -237,7 +237,7 @@ export function restoreItem(db: Db, companyId: string, itemId: string): Quaranti
   if (!item) throw new HttpError(404, "Item de quarentena não encontrado.");
   if (item.status !== "quarantined") throw new HttpError(409, "Este item já foi restaurado.");
   if (!existsSync(item.quarantinePath)) {
-    throw new HttpError(409, "O arquivo não está mais na quarentena. Não consigo restaurar.");
+    throw new HttpError(409, "O arquivo não está mais na quarentena. Não é possível restaurar.");
   }
   if (existsSync(item.originalPath)) {
     throw new HttpError(409, "Já existe um arquivo no caminho original. Não sobrescrevo nada.");

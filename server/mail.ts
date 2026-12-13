@@ -10,7 +10,7 @@ export function smtpMailer(): Mailer {
     async send(to, subject, text) {
       const host = process.env.SMTP_HOST;
       if (!host) {
-        throw new HttpError(503, "E-mail ainda não configurado no servidor (SMTP_HOST). Não consigo enviar a recuperação agora.");
+        throw new HttpError(503, "E-mail ainda não configurado no servidor (SMTP_HOST). Não é possível enviar a recuperação agora.");
       }
       const transport = nodemailer.createTransport({
         host,

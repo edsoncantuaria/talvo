@@ -106,6 +106,15 @@ const pt = {
   scanning: "Varrendo…",
   infoRule: "A regra decide qual cópia fica no lugar quando eu quarenteno um grupo. As outras se movem, nunca são apagadas.",
   infoQuarantine: "Quarentena é uma pasta separada no servidor. Eu restauro qualquer arquivo para o caminho original, desde que ele esteja livre.",
+  searchGroups: "Buscar por nome ou pasta",
+  allGroups: "Todos",
+  selectedGroups: "Selecionados",
+  details: "Detalhes",
+  hideDetails: "Ocultar detalhes",
+  viewQuarantine: "Ver quarentena",
+  viewGroups: "Ver grupos",
+  actions: "Ações",
+  clearSearch: "Limpar busca",
   infoFolders: "Por segurança, eu só varro pastas dentro das raízes que o operador liberou no servidor (TALVO_ALLOWED_ROOTS).",
 };
 
@@ -211,6 +220,15 @@ const en: Messages = {
   scanning: "Scanning…",
   infoRule: "The rule decides which copy stays in place when I quarantine a group. The others move, they are never deleted.",
   infoQuarantine: "Quarantine is a separate folder on the server. I restore any file to its original path as long as it is free.",
+  searchGroups: "Search by name or folder",
+  allGroups: "All",
+  selectedGroups: "Selected",
+  details: "Details",
+  hideDetails: "Hide details",
+  viewQuarantine: "View quarantine",
+  viewGroups: "View groups",
+  actions: "Actions",
+  clearSearch: "Clear search",
   infoFolders: "For safety, I only scan folders inside the roots the operator released on the server (TALVO_ALLOWED_ROOTS).",
 };
 
@@ -314,6 +332,15 @@ const es: Messages = {
   scanning: "Revisando…",
   infoRule: "La regla decide qué copia queda en su lugar cuando pongo un grupo en cuarentena. Las demás se mueven, nunca se borran.",
   infoQuarantine: "La cuarentena es una carpeta separada en el servidor. Restauro cualquier archivo a su ruta original si está libre.",
+  searchGroups: "Buscar por nombre o carpeta",
+  allGroups: "Todos",
+  selectedGroups: "Seleccionados",
+  details: "Detalles",
+  hideDetails: "Ocultar detalles",
+  viewQuarantine: "Ver cuarentena",
+  viewGroups: "Ver grupos",
+  actions: "Acciones",
+  clearSearch: "Limpiar búsqueda",
   infoFolders: "Por seguridad, solo reviso carpetas dentro de las raíces que el operador liberó en el servidor (TALVO_ALLOWED_ROOTS).",
 };
 

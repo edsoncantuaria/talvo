@@ -31,6 +31,12 @@ test("fluxo completo: grupos, quarentena com modal, restauração e Pix parcial"
   await expect(page.getByRole("heading", { name: "Grupos duplicados" })).toBeVisible();
   await expect(page.getByText("contrato-2026.pdf").first()).toBeVisible();
   await expect(page.getByText(/eu mantenho/).first()).toBeVisible();
+  await expect(page.getByText(/SHA-256/)).toHaveCount(0);
+  await page.getByPlaceholder(/Buscar por nome/).fill("contrato");
+  await expect(page.getByText("contrato-2026.pdf").first()).toBeVisible();
+  await page.getByRole("button", { name: "Detalhes" }).first().click();
+  await expect(page.getByText(/SHA-256/)).toBeVisible();
+  await page.getByPlaceholder(/Buscar por nome/).fill("");
 
   // Quarentena só depois da confirmação no modal próprio.
   await page.getByRole("button", { name: /Mover para a quarentena/ }).click();
@@ -40,7 +46,7 @@ test("fluxo completo: grupos, quarentena com modal, restauração e Pix parcial"
   expect(existsSync(join(seeded.empresa, "backup", "contrato-2026 (1).pdf"))).toBe(true);
   expect(existsSync(join(seeded.empresa, "contratos", "contrato-2026.pdf"))).toBe(false);
 
-  await page.getByRole("button", { name: "Quarentena", exact: true }).click();
+  await page.getByRole("button", { name: "Ver quarentena" }).click();
   await expect(page.getByRole("heading", { name: /Quarentena/ })).toBeVisible();
   await page.getByRole("button", { name: "Restaurar" }).first().click();
   await expect(page.getByText("Salvei.")).toBeVisible();

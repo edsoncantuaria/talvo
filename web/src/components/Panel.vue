@@ -16,6 +16,31 @@ type Tab = "groups" | "folders" | "quarantine" | "report" | "billing" | "company
 const tab = ref<Tab>("groups");
 const error = ref("");
 const notice = ref("");
+const toastAction = ref<{ label: string; run: () => void } | null>(null);
+const query = ref("");
+const onlySelected = ref(false);
+const expanded = ref<Set<string>>(new Set());
+const menuFolderId = ref("");
+function notify(text: string, action?: { label: string; run: () => void }): void {
+  notice.value = text;
+  toastAction.value = action ?? null;
+}
+function baseName(path: string): string {
+  return path.split("/").filter(Boolean).pop() ?? path;
+}
+function representativeName(group: DupGroup): string {
+  const names = group.files.map((f) => baseName(f.path));
+  return names.sort((a, b) => a.length - b.length)[0] ?? "";
+}
+function shortPath(path: string): string {
+  const parts = path.split("/").filter(Boolean);
+  return parts.length > 2 ? `…/${parts.slice(-2).join("/")}` : path;
+}
+function toggleExpanded(id: string): void {
+  const next = new Set(expanded.value);
+  if (next.has(id)) next.delete(id); else next.add(id);
+  expanded.value = next;
+}
 const folders = ref<Folder[]>([]);
 const scans = ref<Scan[]>([]);
 const scan = ref<Scan | null>(null);
@@ -37,6 +62,11 @@ const companyForm = ref({ name: props.company.name, logo: props.company.logo });
 const maxWasted = computed(() => Math.max(1, ...groups.value.map((g) => g.wastedBytes)));
 const selectedBytes = computed(() =>
   groups.value.filter((g) => selected.value.has(g.id)).reduce((s, g) => s + g.wastedBytes, 0));
+const visibleGroups = computed(() => groups.value.filter((g) => {
+  if (onlySelected.value && !selected.value.has(g.id)) return false;
+  const q = query.value.trim().toLowerCase();
+  return !q || g.files.some((f) => f.path.toLowerCase().includes(q));
+}));
 
 async function guard(fn: () => Promise<void>): Promise<void> {
   error.value = "";
@@ -110,7 +140,7 @@ async function saveFolder(): Promise<void> {
       await api("/api/folders", { method: "POST", body: JSON.stringify(payload) });
     }
     folderOpen.value = false;
-    notice.value = props.t.saved;
+    notify(props.t.saved, { label: props.t.folders, run: () => { tab.value = "folders"; } });
     await loadAll();
   });
 }
@@ -129,7 +159,7 @@ async function confirmQuarantine(): Promise<void> {
       method: "POST", body: JSON.stringify({ groupIds: [...selected.value] }),
     });
     confirmOpen.value = false;
-    notice.value = `${bytes(data.movedBytes, props.locale)} → ${props.t.quarantine}`;
+    notify(`${bytes(data.movedBytes, props.locale)} → ${props.t.quarantine}`, { label: props.t.viewQuarantine, run: () => { tab.value = "quarantine"; } });
     await loadAll();
     if (scan.value) await openScan(scan.value.id);
   });
@@ -138,7 +168,7 @@ async function confirmQuarantine(): Promise<void> {
 async function restore(item: QuarantineItem): Promise<void> {
   await guard(async () => {
     await api(`/api/quarantine/${item.id}/restore`, { method: "POST", body: "{}" });
-    notice.value = props.t.saved;
+    notify(props.t.saved, { label: props.t.viewGroups, run: () => { tab.value = "groups"; } });
     await loadAll();
   });
 }
@@ -177,7 +207,7 @@ async function saveCompany(): Promise<void> {
       method: "PATCH", body: JSON.stringify(companyForm.value),
     });
     emit("company", data.company);
-    notice.value = props.t.saved;
+    notify(props.t.saved);
   });
 }
 
@@ -207,7 +237,11 @@ onMounted(() => { void guard(loadAll); });
     </nav>
 
     <p v-if="error" class="aviso aviso-erro" role="alert">{{ error }}</p>
-    <p v-if="notice" class="aviso aviso-ok" role="status">{{ notice }}</p>
+    <p v-if="notice" class="aviso aviso-ok toast-linha" role="status">
+      <span>{{ notice }}</span>
+      <button v-if="toastAction" type="button" class="link" @click="toastAction.run(); notice = ''">{{ toastAction.label }}</button>
+      <button type="button" class="link" aria-label="×" @click="notice = ''">×</button>
+    </p>
 
     <section v-if="tab === 'groups'">
       <div class="linha-titulo">
@@ -225,50 +259,80 @@ onMounted(() => { void guard(loadAll); });
           {{ t.moveToQuarantine }} ({{ bytes(selectedBytes, locale) }})
         </button>
       </div>
-      <p class="meta">{{ t.selectGroups }} <InfoTip :text="t.infoQuarantine" /></p>
-      <p v-if="!scan" class="vazio">{{ t.emptyFolders }}</p>
-      <p v-else-if="groups.length === 0" class="vazio">{{ t.emptyGroups }}</p>
+      <div class="barra-filtro">
+        <input v-model="query" type="search" class="busca" :placeholder="t.searchGroups" :aria-label="t.searchGroups" />
+        <button type="button" class="chip-filtro" :class="{ ativa: !onlySelected }" :aria-pressed="!onlySelected" @click="onlySelected = false">{{ t.allGroups }} · {{ groups.length }}</button>
+        <button type="button" class="chip-filtro" :class="{ ativa: onlySelected }" :aria-pressed="onlySelected" @click="onlySelected = true">{{ t.selectedGroups }} · {{ selected.size }}</button>
+        <InfoTip :text="t.infoQuarantine" />
+      </div>
+      <div v-if="!scan" class="vazio">
+        <p>{{ t.emptyFolders }}</p>
+        <button type="button" class="btn btn-primario" @click="tab = 'folders'; newFolder()">{{ t.addFolder }}</button>
+      </div>
+      <div v-else-if="groups.length === 0" class="vazio">
+        <p>{{ t.emptyGroups }}</p>
+        <button type="button" class="btn btn-primario" @click="tab = 'folders'">{{ t.scanNow }}</button>
+      </div>
+      <div v-else-if="visibleGroups.length === 0" class="vazio">
+        <p>{{ t.emptyGroups }}</p>
+        <button type="button" class="btn btn-primario" @click="query = ''; onlySelected = false">{{ t.clearSearch }}</button>
+      </div>
       <div v-else class="tabela-wrap">
         <table class="tabela tabela-grupos">
           <thead>
             <tr>
               <th class="col-check"><span class="sr">{{ t.selectGroups }}</span></th>
-              <th>{{ t.hash }}</th><th class="num">{{ t.size }}</th>
-              <th class="num">{{ t.copies }}</th><th class="num">{{ t.wasted }}</th>
-              <th>{{ t.files }}</th>
+              <th>{{ t.files }}</th><th class="num col-tamanho">{{ t.size }}</th>
+              <th class="num">{{ t.wasted }}</th><th><span class="sr">{{ t.details }}</span></th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="group in groups" :key="group.id" :class="{ marcada: selected.has(group.id) }">
-              <td>
-                <button
-                  type="button" class="check" role="checkbox"
-                  :aria-checked="selected.has(group.id)" :aria-label="group.sha256.slice(0, 12)"
-                  @click="toggleGroup(group.id)"
-                >
-                  <Icon v-if="selected.has(group.id)" name="check" />
-                </button>
-              </td>
-              <td class="mono">{{ group.sha256.slice(0, 12) }}…</td>
-              <td class="num">{{ bytes(group.size, locale) }}</td>
-              <td class="num">{{ group.copies }}</td>
-              <td class="num">
-                <span class="forte">{{ bytes(group.wastedBytes, locale) }}</span>
-                <span class="regua-mini" aria-hidden="true">
-                  <span :style="{ width: `${Math.max(2, (group.wastedBytes / maxWasted) * 100)}%` }" />
-                </span>
-              </td>
-              <td>
-                <ul class="arquivos">
-                  <li v-for="file in group.files" :key="file.id" :class="{ mantido: file.keep === 1, fora: file.quarantined === 1 }">
-                    <span class="mono caminho">{{ file.path }}</span>
-                    <span class="meta">{{ fmtMtime(file.mtime) }}</span>
-                    <span v-if="file.keep === 1" class="selo selo-keep">{{ t.keep }}</span>
-                    <span v-else-if="file.quarantined === 1" class="selo">{{ t.quarantined }}</span>
-                  </li>
-                </ul>
-              </td>
-            </tr>
+            <template v-for="group in visibleGroups" :key="group.id">
+              <tr :class="{ marcada: selected.has(group.id) }">
+                <td>
+                  <button
+                    type="button" class="check" role="checkbox"
+                    :aria-checked="selected.has(group.id)" :aria-label="representativeName(group)"
+                    @click="toggleGroup(group.id)"
+                  >
+                    <Icon v-if="selected.has(group.id)" name="check" />
+                  </button>
+                </td>
+                <td>
+                  <button type="button" class="grupo-nome" @click="toggleExpanded(group.id)">
+                    <span class="forte">{{ representativeName(group) }}</span>
+                    <span v-if="group.files.some((f) => f.keep === 1)" class="selo selo-keep">{{ t.keep }}</span>
+                  </button>
+                  <span class="meta"> · {{ group.copies }} {{ t.copies }}</span>
+                </td>
+                <td class="num col-tamanho">{{ bytes(group.size, locale) }}</td>
+                <td class="num">
+                  <span class="forte">{{ bytes(group.wastedBytes, locale) }}</span>
+                  <span class="regua-mini" aria-hidden="true">
+                    <span :style="{ width: `${Math.max(2, (group.wastedBytes / maxWasted) * 100)}%` }" />
+                  </span>
+                </td>
+                <td class="num">
+                  <button type="button" class="link" :aria-expanded="expanded.has(group.id)" @click="toggleExpanded(group.id)">
+                    {{ expanded.has(group.id) ? t.hideDetails : t.details }}
+                  </button>
+                </td>
+              </tr>
+              <tr v-if="expanded.has(group.id)" class="linha-detalhe">
+                <td />
+                <td colspan="4">
+                  <p class="meta">{{ t.hash }} <span class="mono">{{ group.sha256 }}</span></p>
+                  <ul class="arquivos">
+                    <li v-for="file in group.files" :key="file.id" :class="{ mantido: file.keep === 1, fora: file.quarantined === 1 }">
+                      <span class="mono caminho" :title="file.path">{{ shortPath(file.path) }}</span>
+                      <span class="meta">{{ fmtMtime(file.mtime) }}</span>
+                      <span v-if="file.keep === 1" class="selo selo-keep">{{ t.keep }}</span>
+                      <span v-else-if="file.quarantined === 1" class="selo">{{ t.quarantined }}</span>
+                    </li>
+                  </ul>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -280,7 +344,10 @@ onMounted(() => { void guard(loadAll); });
         <span class="espaco" />
         <button type="button" class="btn btn-primario" @click="newFolder">{{ t.addFolder }}</button>
       </div>
-      <p v-if="folders.length === 0" class="vazio">{{ t.emptyFolders }}</p>
+      <div v-if="folders.length === 0" class="vazio">
+        <p>{{ t.emptyFolders }}</p>
+        <button type="button" class="btn btn-primario" @click="newFolder">{{ t.addFolder }}</button>
+      </div>
       <div v-else class="tabela-wrap">
         <table class="tabela">
           <thead><tr><th>{{ t.folderLabel }}</th><th>{{ t.folderPath }}</th><th>{{ t.rule }}</th><th>{{ t.schedule }}</th><th>{{ t.lastScan }}</th><th class="num">{{ t.wasted }}</th><th /></tr></thead>
@@ -296,8 +363,13 @@ onMounted(() => { void guard(loadAll); });
                 <button type="button" class="btn btn-primario btn-pequeno" :disabled="scanningId === folder.id" @click="scanFolder(folder)">
                   {{ scanningId === folder.id ? t.scanning : t.scanNow }}
                 </button>
-                <button type="button" class="btn btn-vazado btn-pequeno" @click="editFolder(folder)">{{ t.edit }}</button>
-                <button type="button" class="btn btn-vazado btn-pequeno" @click="removeFolder(folder)">{{ t.remove }}</button>
+                <span class="menu-wrap">
+                  <button type="button" class="btn btn-vazado btn-pequeno" aria-haspopup="menu" :aria-expanded="menuFolderId === folder.id" :aria-label="t.actions" @click="menuFolderId = menuFolderId === folder.id ? '' : folder.id">…</button>
+                  <span v-if="menuFolderId === folder.id" class="menu-pop" role="menu">
+                    <button type="button" role="menuitem" @click="menuFolderId = ''; editFolder(folder)">{{ t.edit }}</button>
+                    <button type="button" role="menuitem" @click="menuFolderId = ''; removeFolder(folder)">{{ t.remove }}</button>
+                  </span>
+                </span>
               </td>
             </tr>
           </tbody>
@@ -307,7 +379,10 @@ onMounted(() => { void guard(loadAll); });
 
     <section v-else-if="tab === 'quarantine'">
       <div class="linha-titulo"><h1>{{ t.quarantine }} <InfoTip :text="t.infoQuarantine" /></h1></div>
-      <p v-if="quarantine.length === 0" class="vazio">{{ t.emptyQuarantine }}</p>
+      <div v-if="quarantine.length === 0" class="vazio">
+        <p>{{ t.emptyQuarantine }}</p>
+        <button type="button" class="btn btn-primario" @click="tab = 'groups'">{{ t.viewGroups }}</button>
+      </div>
       <div v-else class="tabela-wrap">
         <table class="tabela">
           <thead><tr><th>{{ t.originalPath }}</th><th class="num">{{ t.size }}</th><th>{{ t.movedAt }}</th><th>{{ t.quarantine }}</th><th /></tr></thead>

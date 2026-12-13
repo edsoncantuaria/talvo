@@ -10,7 +10,8 @@ anything. Talvo is two pieces that work together:
   without `--apply`, and nothing is ever deleted.
 - **The Talvo panel** — Vue 3 + Hono + `node:sqlite`. I authorize folders on
   my server, scan on demand or on a daily/weekly schedule, review duplicate
-  groups in one table, pick which copy I keep (newest, oldest or preferred
+  groups one line each (search, chips and details on demand: hash and paths
+  only when I open a group), pick which copy I keep (newest, oldest or preferred
   folder) and move the rest to a reversible quarantine after confirming in a
   modal. Savings report and full scan history included.
 

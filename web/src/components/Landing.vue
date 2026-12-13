@@ -37,7 +37,6 @@ const sample = [
             </tr>
           </tbody>
         </table>
-        <div class="regua" aria-hidden="true"><span style="width: 81%" /><span style="width: 16%" /><span style="width: 3%" /></div>
       </div>
     </section>
 

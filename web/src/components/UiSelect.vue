@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from "./Icon.vue";
 import { ref } from "vue";
 
 export interface SelectOption { value: string; label: string }
@@ -22,7 +23,7 @@ function pick(value: string): void {
       :aria-expanded="open" :aria-label="label" @click="open = !open"
     >
       <span>{{ current() }}</span>
-      <span class="seletor-seta" aria-hidden="true">▾</span>
+      <span class="seletor-seta" aria-hidden="true"><Icon name="chevron" /></span>
     </button>
     <ul v-if="open" class="seletor-lista" role="listbox" :aria-label="label">
       <li v-for="option in options" :key="option.value">

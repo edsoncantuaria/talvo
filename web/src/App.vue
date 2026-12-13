@@ -85,9 +85,10 @@ onMounted(async () => {
 
 <template>
   <div class="app">
-    <header class="topo" :class="{ 'topo-landing': view === 'landing' }">
+    <header class="topo">
       <button type="button" class="marca" @click="view = user ? 'panel' : 'landing'">
         <img v-if="company?.logo" :src="company.logo" :alt="company.name" class="marca-logo" />
+        <span v-else class="marca-selo" aria-hidden="true">Tv</span>
         <span class="marca-nome">Talvo</span>
         <span v-if="company" class="marca-empresa">{{ company.name }}</span>
       </button>

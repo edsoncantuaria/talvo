@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from "./Icon.vue";
 import { computed, onMounted, ref } from "vue";
 import type { Company, DupGroup, Folder, Invoice, QuarantineItem, Scan } from "../api";
 import { api, bytes, money, parseMoney } from "../api";
@@ -197,12 +198,12 @@ onMounted(() => { void guard(loadAll); });
 <template>
   <div class="painel">
     <nav class="abas" :aria-label="t.groups">
-      <button type="button" :class="{ ativa: tab === 'groups' }" @click="tab = 'groups'">{{ t.groups }}</button>
-      <button type="button" :class="{ ativa: tab === 'folders' }" @click="tab = 'folders'">{{ t.folders }}</button>
-      <button type="button" :class="{ ativa: tab === 'quarantine' }" @click="tab = 'quarantine'">{{ t.quarantine }}</button>
-      <button type="button" :class="{ ativa: tab === 'report' }" @click="tab = 'report'">{{ t.report }}</button>
-      <button type="button" :class="{ ativa: tab === 'billing' }" @click="tab = 'billing'">{{ t.billing }}</button>
-      <button type="button" :class="{ ativa: tab === 'company' }" @click="tab = 'company'">{{ t.company }}</button>
+      <button type="button" :class="{ ativa: tab === 'groups' }" @click="tab = 'groups'"><Icon name="groups" />{{ t.groups }}</button>
+      <button type="button" :class="{ ativa: tab === 'folders' }" @click="tab = 'folders'"><Icon name="folders" />{{ t.folders }}</button>
+      <button type="button" :class="{ ativa: tab === 'quarantine' }" @click="tab = 'quarantine'"><Icon name="quarantine" />{{ t.quarantine }}</button>
+      <button type="button" :class="{ ativa: tab === 'report' }" @click="tab = 'report'"><Icon name="report" />{{ t.report }}</button>
+      <button type="button" :class="{ ativa: tab === 'billing' }" @click="tab = 'billing'"><Icon name="billing" />{{ t.billing }}</button>
+      <button type="button" :class="{ ativa: tab === 'company' }" @click="tab = 'company'"><Icon name="company" />{{ t.company }}</button>
     </nav>
 
     <p v-if="error" class="aviso aviso-erro" role="alert">{{ error }}</p>
@@ -245,7 +246,7 @@ onMounted(() => { void guard(loadAll); });
                   :aria-checked="selected.has(group.id)" :aria-label="group.sha256.slice(0, 12)"
                   @click="toggleGroup(group.id)"
                 >
-                  {{ selected.has(group.id) ? "✓" : "" }}
+                  <Icon v-if="selected.has(group.id)" name="check" />
                 </button>
               </td>
               <td class="mono">{{ group.sha256.slice(0, 12) }}…</td>
@@ -262,7 +263,7 @@ onMounted(() => { void guard(loadAll); });
                   <li v-for="file in group.files" :key="file.id" :class="{ mantido: file.keep === 1, fora: file.quarantined === 1 }">
                     <span class="mono caminho">{{ file.path }}</span>
                     <span class="meta">{{ fmtMtime(file.mtime) }}</span>
-                    <span v-if="file.keep === 1" class="selo selo-keep">● {{ t.keep }}</span>
+                    <span v-if="file.keep === 1" class="selo selo-keep">{{ t.keep }}</span>
                     <span v-else-if="file.quarantined === 1" class="selo">{{ t.quarantined }}</span>
                   </li>
                 </ul>

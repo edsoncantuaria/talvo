@@ -1,18 +1,18 @@
 # Talvo
 
-Eu encontro os arquivos duplicados da minha empresa e recupero o espaço sem
-apagar nada. A Talvo são duas peças que trabalham juntas:
+Arquivos duplicados da empresa encontrados e espaço recuperado sem apagar
+nada. A Talvo são duas peças que trabalham juntas:
 
-- **`dupfind`** — buscador de duplicados em C11. Eu agrupo por tamanho,
-  comparo uma amostra do início, meio e fim e confirmo com SHA-256 completo,
+- **`dupfind`** — buscador de duplicados em C11. Agrupa por tamanho,
+  compara uma amostra do início, meio e fim e confirma com SHA-256 completo,
   em paralelo. Hardlinks do mesmo arquivo não contam como desperdício, links
-  simbólicos não são seguidos sem eu pedir e o padrão é simulação: nada se
+  simbólicos não são seguidos sem pedido explícito e o padrão é simulação: nada se
   move sem `--apply` e nada é apagado, nunca.
-- **O painel Talvo** — Vue 3 + Hono + `node:sqlite`. Eu autorizo pastas do
-  meu servidor, varro na hora ou com agendamento diário/semanal, reviso os
-  grupos duplicados numa tabela, escolho qual cópia mantenho (mais nova,
-  mais antiga ou pasta preferida) e movo o resto para a quarentena reversível
-  depois de confirmar no modal. Relatório de economia e histórico inclusos.
+- **O painel Talvo** — Vue 3 + Hono + `node:sqlite`. Autoriza pastas do
+  servidor, varre na hora ou com agendamento diário/semanal, revisa os
+  grupos duplicados numa tabela, mantém a cópia escolhida (mais nova,
+  mais antiga ou pasta preferida) e move o resto para a quarentena reversível
+  depois da confirmação no modal. Relatório de economia e histórico inclusos.
 
 ![Landing da Talvo](docs/assets/landing-1440.png)
 ![Grupos duplicados](docs/assets/grupos-1440.png)
@@ -46,7 +46,7 @@ npm run build
 TALVO_ALLOWED_ROOTS=/srv/empresa:/srv/arquivo npm start
 ```
 
-Abro http://localhost:4173, crio minha conta e autorizo uma pasta dentro das
+Abrir http://localhost:4173, criar conta e autorizar uma pasta dentro das
 raízes liberadas — fora delas, a Talvo recusa. A configuração fica em
 variáveis de ambiente; veja `.env.example` (SMTP para recuperação de senha,
 Pix/Stripe/Mercado Pago para o plano Empresa em 1–12× com pagamento parcial

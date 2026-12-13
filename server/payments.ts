@@ -22,7 +22,7 @@ export async function createPayment(
   amountCents: number, installments: number, env: PaymentEnv, fetchFn: FetchFn,
 ): Promise<Payment> {
   if (!Number.isInteger(installments) || installments < 1 || installments > 12) {
-    throw new HttpError(400, "Eu parcelo de 1 a 12 vezes.");
+    throw new HttpError(400, "Parcelamento de 1 a 12 vezes.");
   }
   const balance = invoice.totalCents - invoice.paidCents;
   if (balance <= 0) throw new HttpError(409, "Esta fatura já está quitada.");

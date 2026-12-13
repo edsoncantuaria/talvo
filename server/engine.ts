@@ -221,7 +221,7 @@ export function quarantineGroups(
     }
   }
   if (items.length === 0) {
-    throw new HttpError(409, "Nada para quarentenar: as cópias escolhidas já saíram ou só restou a que eu mantenho.");
+    throw new HttpError(409, "Nada para quarentenar: as cópias escolhidas já saíram ou só restou a cópia mantida.");
   }
   return items;
 }

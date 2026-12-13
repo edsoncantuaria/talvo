@@ -30,7 +30,7 @@ test("fluxo completo: grupos, quarentena com modal, restauração e Pix parcial"
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Grupos duplicados" })).toBeVisible();
   await expect(page.getByText("contrato-2026.pdf").first()).toBeVisible();
-  await expect(page.getByText(/eu mantenho/).first()).toBeVisible();
+  await expect(page.getByText(/mantida/).first()).toBeVisible();
   await expect(page.getByText(/SHA-256/)).toHaveCount(0);
   await page.getByPlaceholder(/Buscar por nome/).fill("contrato");
   await expect(page.getByText("contrato-2026.pdf").first()).toBeVisible();
@@ -57,7 +57,7 @@ test("fluxo completo: grupos, quarentena com modal, restauração e Pix parcial"
   await page.getByRole("button", { name: "Plano e faturas" }).click();
   await page.getByRole("button", { name: "Pagar", exact: true }).first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByLabel("Quanto eu pago agora").fill("74,50");
+  await page.getByLabel("Valor a pagar agora").fill("74,50");
   await page.getByRole("dialog").getByRole("button", { name: "Pagar", exact: true }).click();
   await expect(page.getByText(/pix ·/)).toBeVisible();
 

@@ -172,10 +172,10 @@ export function createApp(deps: AppDeps): Hono {
         id("rst"), user.id, sha256(raw),
         new Date(Date.now() + 3600 * 1000).toISOString());
       const base = process.env.APP_URL ?? "http://localhost:4173";
-      await mailer.send(user.email, "Talvo — redefinir minha senha",
+      await mailer.send(user.email, "Talvo — redefinir senha",
         `Olá, ${user.name}. Para redefinir a sua senha na Talvo, abra ${base}/?reset=${raw} em até 1 hora. Se não foi você, ignore este e-mail.`);
     }
-    return c.json({ ok: true, message: "Se o e-mail tiver conta, eu envio o link de redefinição." });
+    return c.json({ ok: true, message: "Se o e-mail tiver conta, o link de redefinição será enviado." });
   });
 
   app.post("/api/auth/reset", async (c) => {

@@ -1,0 +1,34 @@
+{
+  "nome": "Talvo",
+  "slug": "talvo",
+  "descricao": "Limpeza de arquivos duplicados para empresas: motor dupfind em C e painel com varreduras agendadas e quarentena reversível.",
+  "paleta": [
+    "#0A3448 campo-aco-azul",
+    "#062331 campo-profundo",
+    "#0E5A7D acao-aco",
+    "#7FC4DE aco-claro-sobre-campo",
+    "#EDEEF0 app-fundo",
+    "#FFFFFF superficie",
+    "#17191C tinta",
+    "#565D66 tinta-secundaria",
+    "#14665A ok-lagoa",
+    "#9C2B1E erro-tijolo"
+  ],
+  "fontes": [
+    "Inter"
+  ],
+  "forma": "tabela de grupos com régua de economia proporcional e hash truncado como assinatura, raio 6-8 sem pílula",
+  "navegacao": "palavras no topo que viram barra inferior padrão no celular, tela principal é a tabela de grupos duplicados",
+  "anti_padrao": [
+    "hero em 2 colunas",
+    "grade de cards iguais",
+    "sidebar padrão",
+    "pastel dominante",
+    "bloco saturado no app",
+    "carimbo inclinado",
+    "forma lúdica",
+    "fonte display"
+  ],
+  "campo": "aço-azul profundo matiz 200 na landing e app neutro cinza/tinta denso com aço só em acento fino",
+  "layout": "Forma: tabela de grupos com régua de economia proporcional e hash truncado como assinatura, raio 6-8 sem pílula; Navegação: palavras no topo que viram barra inferior padrão no celular, tela principal é a tabela de grupos duplicados; Anti-padrão: hero em 2 colunas, grade de cards iguais, sidebar padrão, pastel dominante, bloco saturado no app, carimbo inclinado, forma lúdica, fonte display; Campo: aço-azul profundo matiz 200 na landing e app neutro cinza/tinta denso com aço só em acento fino; motor dupfind em C11 (tamanho, amostra, SHA-256 completo, threads, JSON) com painel Vue 3 + Hono + node:sqlite, varreduras agendadas em pastas autorizadas, regra de manter, quarentena reversível com confirmação, relatório de economia, cobrança Mercado Pago/Stripe/Pix 1-12x com parcial e webhook assinado, logo da empresa; animação-assinatura: a régua de economia assenta sob a tabela ao abrir os grupos, reduced-motion troca direto"
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-web/
+capturas/
+test-results/
+playwright-report/
+data/
+.env
+*.db
+*.db-*
+dupfind
+src/*.o
+tests/test_sha256

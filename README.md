@@ -1,18 +1,18 @@
 # Talvo
 
-I find my company's duplicate files and reclaim the space without deleting
+Company duplicate files found and space reclaimed without deleting
 anything. Talvo is two pieces that work together:
 
 - **`dupfind`** — a duplicate finder written in C11. It groups files by
   size, compares a head/middle/tail sample and confirms with a full SHA-256,
   in parallel. Hardlinks of the same file never count as waste, symlinks are
-  not followed unless I ask, and the default is a dry-run: nothing moves
+  not followed unless explicitly requested, and the default is a dry-run: nothing moves
   without `--apply`, and nothing is ever deleted.
-- **The Talvo panel** — Vue 3 + Hono + `node:sqlite`. I authorize folders on
-  my server, scan on demand or on a daily/weekly schedule, review duplicate
+- **The Talvo panel** — Vue 3 + Hono + `node:sqlite`. Authorizes folders on
+  the server, scans on demand or on a daily/weekly schedule, reviews duplicate
   groups one line each (search, chips and details on demand: hash and paths
-  only when I open a group), pick which copy I keep (newest, oldest or preferred
-  folder) and move the rest to a reversible quarantine after confirming in a
+  only when a group is opened), keeps the chosen copy (newest, oldest or preferred
+  folder) and moves the rest to a reversible quarantine after confirmation in a
   modal. Savings report and full scan history included.
 
 ![Talvo landing](docs/assets/landing-1440.png)
@@ -48,7 +48,7 @@ npm run build             # engine + web + server
 TALVO_ALLOWED_ROOTS=/srv/company:/srv/archive npm start
 ```
 
-Open http://localhost:4173, create my account and authorize a folder inside
+Open http://localhost:4173, create an account and authorize a folder inside
 one of the allowed roots — anything outside is refused. Configuration lives
 in environment variables; see `.env.example` (SMTP for password reset, Pix /
 Stripe / Mercado Pago for the Company plan, paid in 1–12 installments with

@@ -43,7 +43,7 @@ try {
     await page.waitForTimeout(400);
     await page.screenshot({ path: `capturas/grupos-${width}.png` });
     if (width === 1440 || width === 390) {
-      await page.getByRole("button", { name: "Minhas pastas" }).click();
+      await page.getByRole("button", { name: "Pastas", exact: true }).click();
       await page.waitForTimeout(300);
       await page.screenshot({ path: `capturas/pastas-${width}.png` });
       await page.getByRole("button", { name: "Economia" }).click();

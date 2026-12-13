@@ -1,18 +1,18 @@
 # Talvo
 
-Encuentro los archivos duplicados de mi empresa y recupero el espacio sin
+Archivos duplicados de la empresa encontrados y espacio recuperado sin
 borrar nada. Talvo son dos piezas que trabajan juntas:
 
-- **`dupfind`** — buscador de duplicados en C11. Agrupo por tamaño, comparo
-  una muestra de inicio, medio y fin y confirmo con SHA-256 completo, en
-  paralelo. Los hardlinks del mismo archivo no cuentan como desperdicio, no
-  sigo enlaces simbólicos salvo que lo pida y el defecto es simulación:
+- **`dupfind`** — buscador de duplicados en C11. Agrupa por tamaño, compara
+  una muestra de inicio, medio y fin y confirma con SHA-256 completo, en
+  paralelo. Los hardlinks del mismo archivo no cuentan como desperdicio, no se
+  siguen enlaces simbólicos salvo pedido explícito y el defecto es simulación:
   nada se mueve sin `--apply` y nada se borra, nunca.
-- **El panel Talvo** — Vue 3 + Hono + `node:sqlite`. Autorizo carpetas de mi
-  servidor, reviso al momento o con programación diaria/semanal, reviso los
-  grupos duplicados en una tabla, elijo qué copia conservo (más nueva, más
-  antigua o carpeta preferida) y muevo el resto a la cuarentena reversible
-  después de confirmar en el modal. Informe de ahorro e historial incluidos.
+- **El panel Talvo** — Vue 3 + Hono + `node:sqlite`. Autoriza carpetas del
+  servidor, revisa al momento o con programación diaria/semanal, revisa los
+  grupos duplicados en una tabla, conserva la copia elegida (más nueva, más
+  antigua o carpeta preferida) y mueve el resto a la cuarentena reversible
+  después de la confirmación en el modal. Informe de ahorro e historial incluidos.
 
 ![Landing de Talvo](docs/assets/landing-1440.png)
 ![Grupos duplicados](docs/assets/grupos-1440.png)
@@ -46,7 +46,7 @@ npm run build
 TALVO_ALLOWED_ROOTS=/srv/empresa:/srv/archivo npm start
 ```
 
-Abro http://localhost:4173, creo mi cuenta y autorizo una carpeta dentro de
+Abrir http://localhost:4173, crear cuenta y autorizar una carpeta dentro de
 las raíces liberadas — fuera de ellas, Talvo se niega. La configuración vive
 en variables de entorno; ver `.env.example` (SMTP para recuperar la
 contraseña, Pix/Stripe/Mercado Pago para el plan Empresa en 1–12 cuotas con

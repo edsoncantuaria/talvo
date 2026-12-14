@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import type { Messages } from "../i18n";
 import { bytes, money } from "../api";
 
@@ -10,6 +11,8 @@ const sample = [
   { hash: "b7710d3e…19ac", size: 12_640_000, copies: 4, wasted: 37_920_000, paths: ["/srv/empresa/fotos/fachada.jpg", "/srv/empresa/site/fachada-final.jpg"] },
   { hash: "41d9f802…c5e1", size: 3_180_000, copies: 3, wasted: 6_360_000, paths: ["/srv/empresa/fiscal/notas-2025.zip", "/srv/empresa/arquivo/notas-2025.zip"] },
 ];
+const totalWasted = sample.reduce((a, r) => a + r.wasted, 0);
+const collapsed = ref(false);
 </script>
 
 <template>
@@ -21,6 +24,36 @@ const sample = [
       <div class="hero-acoes">
         <button type="button" class="btn btn-claro" @click="emit('start')">{{ t.start }}</button>
         <button type="button" class="btn btn-fantasma-claro" @click="emit('login')">{{ t.haveAccount }}</button>
+      </div>
+      <div class="ecos" :class="{ colapsado: collapsed }">
+        <p class="ecos-rotulo mono">{{ t.demoLabel }} · SHA-256 {{ sample[0].hash }}</p>
+        <div class="ecos-pilha" aria-hidden="true">
+          <span v-for="n in 5" :key="n" class="eco mono" :style="{ '--i': n - 1 }">
+            contrato-2026.pdf · {{ bytes(sample[0].size, locale) }}
+          </span>
+        </div>
+        <div class="regua" aria-hidden="true">
+          <span
+            v-for="row in sample"
+            :key="row.hash"
+            class="regua-seg"
+            :style="{ flexGrow: row.wasted }"
+          />
+        </div>
+        <div class="ecos-pe">
+          <p class="ecos-total">
+            <strong>{{ bytes(totalWasted, locale) }}</strong> {{ t.wastedTotal }} ·
+            {{ t.keptCopy }}: <span class="mono">{{ sample[0].paths[0] }}</span>
+          </p>
+          <button
+            type="button"
+            class="btn btn-fantasma-claro"
+            :aria-pressed="collapsed"
+            @click="collapsed = !collapsed"
+          >
+            {{ collapsed ? t.restoreAction : t.quarantineAction }}
+          </button>
+        </div>
       </div>
       <div class="hero-tabela" role="img" :aria-label="t.groups">
         <table>

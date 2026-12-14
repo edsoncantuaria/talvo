@@ -1,5 +1,7 @@
 # Talvo
 
+Identidad visual: campo azul acero profundo, el archivo repetido en ecos que colapsan en la cuarentena y la regla de economía proporcional como espina de la página; Inter con hash en mono.
+
 Archivos duplicados de la empresa encontrados y espacio recuperado sin
 borrar nada. Talvo son dos piezas que trabajan juntas:
 

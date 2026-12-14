@@ -1,5 +1,11 @@
 # Changelog
 
+## Não publicada
+
+- Display da landing em Archivo Narrow (grotesca condensada, OFL, woff2
+  local): manchete, títulos de seção, números de passo, preço e total de
+  economia. Corpo e UI seguem em Inter; hash segue em mono.
+
 ## 1.0.0 — 2026-12-12
 
 - Motor `dupfind` em C11: agrupamento por tamanho, amostra início/meio/fim,

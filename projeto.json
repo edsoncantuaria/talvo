@@ -15,6 +15,7 @@
     "#9C2B1E erro-tijolo"
   ],
   "fontes": [
+    "Archivo Narrow (display)",
     "Inter"
   ],
   "forma": "tabela de grupos com régua de economia proporcional e hash truncado como assinatura, raio 6-8 sem pílula",
@@ -26,9 +27,8 @@
     "pastel dominante",
     "bloco saturado no app",
     "carimbo inclinado",
-    "forma lúdica",
-    "fonte display"
+    "forma lúdica"
   ],
   "campo": "aço-azul profundo matiz 200 na landing e app neutro cinza/tinta denso com aço só em acento fino",
-  "layout": "Forma: tabela de grupos com régua de economia proporcional e hash truncado como assinatura, raio 6-8 sem pílula; Navegação: palavras no topo que viram barra inferior padrão no celular, tela principal é a tabela de grupos duplicados; Anti-padrão: hero em 2 colunas, grade de cards iguais, sidebar padrão, pastel dominante, bloco saturado no app, carimbo inclinado, forma lúdica, fonte display; Campo: aço-azul profundo matiz 200 na landing e app neutro cinza/tinta denso com aço só em acento fino; motor dupfind em C11 (tamanho, amostra, SHA-256 completo, threads, JSON) com painel Vue 3 + Hono + node:sqlite, varreduras agendadas em pastas autorizadas, regra de manter, quarentena reversível com confirmação, relatório de economia, cobrança Mercado Pago/Stripe/Pix 1-12x com parcial e webhook assinado, logo da empresa; animação-assinatura: a régua de economia assenta sob a tabela ao abrir os grupos, reduced-motion troca direto"
+  "layout": "Forma: tabela de grupos com régua de economia proporcional e hash truncado como assinatura, raio 6-8 sem pílula; Navegação: palavras no topo que viram barra inferior padrão no celular, tela principal é a tabela de grupos duplicados; Anti-padrão: hero em 2 colunas, grade de cards iguais, sidebar padrão, pastel dominante, bloco saturado no app, carimbo inclinado, forma lúdica; Campo: aço-azul profundo matiz 200 na landing e app neutro cinza/tinta denso com aço só em acento fino; motor dupfind em C11 (tamanho, amostra, SHA-256 completo, threads, JSON) com painel Vue 3 + Hono + node:sqlite, varreduras agendadas em pastas autorizadas, regra de manter, quarentena reversível com confirmação, relatório de economia, cobrança Mercado Pago/Stripe/Pix 1-12x com parcial e webhook assinado, logo da empresa; animação-assinatura: a régua de economia assenta sob a tabela ao abrir os grupos, reduced-motion troca direto"
 }

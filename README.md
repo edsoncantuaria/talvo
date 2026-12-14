@@ -1,6 +1,6 @@
 # Talvo
 
-Visual identity: a deep steel-blue field, the file repeated in echoes that collapse into quarantine, and the proportional savings ruler as the spine of the page; Inter with hashes in mono.
+Visual identity: a deep steel-blue field, the file repeated in echoes that collapse into quarantine, and the proportional savings ruler as the spine of the page; Archivo Narrow condensed display with Inter body and hashes in mono.
 
 Company duplicate files found and space reclaimed without deleting
 anything. Talvo is two pieces that work together:

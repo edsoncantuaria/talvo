@@ -2,7 +2,7 @@ export interface UserInfo { id: string; name: string; email: string }
 export interface Company { id: string; name: string; logo: string; plan: string }
 export interface Folder {
   id: string; label: string; path: string; rule: string;
-  preferredPath: string; schedule: string; scheduleTime: string;
+  preferredPath: string; schedule: string; scheduleTime: string; scheduleDay: number;
   nextRunAt: string | null; minSize: number; createdAt: string;
 }
 export interface Scan {
@@ -18,6 +18,10 @@ export interface DupGroup {
 export interface QuarantineItem {
   id: string; originalPath: string; quarantinePath: string; size: number;
   sha256: string; status: string; createdAt: string; restoredAt: string | null;
+}
+export interface ReportData {
+  totals: { scans: number; found: number; wasted: number; quarantinedBytes: number; quarantinedItems: number };
+  history: Scan[];
 }
 export interface Payment {
   id: string; provider: string; amountCents: number; installments: number;
@@ -48,6 +52,15 @@ export const bytes = (value: number, locale = "pt-BR"): string => {
   while (v >= 1024 && u < units.length - 1) { v /= 1024; u++; }
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: u === 0 ? 0 : 1 }).format(v)} ${units[u]}`;
 };
+
+export const extOf = (path: string): string => {
+  const name = path.split("/").pop() ?? path;
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
+};
+
+export const baseName = (path: string): string => path.split("/").filter(Boolean).pop() ?? path;
+export const dirName = (path: string): string => path.slice(0, Math.max(0, path.lastIndexOf("/"))) || "/";
 
 export const parseMoney = (value: string): number => {
   const clean = value.replace(/[^\d,.-]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");

@@ -51,6 +51,17 @@ test("landing: prova interativa, FAQ, idioma por bandeira, sem controle nativo n
   expect(errors).toEqual([]);
 });
 
+test("movimento: com reduced-motion a prova assenta direto no estado final", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const duration = await page.locator(".ficha-copia-prova").first()
+    .evaluate((el) => Number.parseFloat(getComputedStyle(el).transitionDuration));
+  expect(duration).toBeLessThan(0.001);
+  await page.getByRole("button", { name: "Mover para a quarentena" }).click();
+  await expect(page.locator(".ficha-copia-prova.saiu")).toHaveCount(2);
+  await expect(page.locator(".prova-total")).toContainText("9,2 MB");
+});
+
 test("login: validação sem perder o digitado e senha errada", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
@@ -257,5 +268,35 @@ test("celular: navegação inferior, folha de detalhe e sem overflow", async ({ 
     await page.getByRole("button", { name, exact: true }).click();
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   }
+  await context.close();
+});
+
+test("axe: sem violação séria nas seis telas do painel e com a navegação recolhida", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const reg = await page.request.post("/api/auth/register", {
+    data: { name: "Dora", email: `axe-${Date.now()}@empresa.example`, password: "senha-axe-1234", companyName: "Axe Ltda" },
+  });
+  expect(reg.status()).toBe(201);
+  makeDemoTree(ROOT);
+  const folder = await (await page.request.post("/api/folders", {
+    data: { label: "Servidor", path: EMPRESA, rule: "newest" },
+  })).json() as { folder: { id: string } };
+  await page.request.post(`/api/folders/${folder.folder.id}/scan`, { data: {} });
+  const invoice = await (await page.request.post("/api/invoices", { data: {} })).json() as { invoice: { id: string } };
+  await page.request.post(`/api/invoices/${invoice.invoice.id}/pay`, { data: { provider: "pix", amountCents: 5000, installments: 1 } });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Grupos duplicados" })).toBeVisible();
+  for (const name of ["Grupos duplicados", "Pastas", "Quarentena", "Economia", "Plano e faturas", "Empresa"]) {
+    await page.getByRole("button", { name, exact: true }).first().click();
+    await expectNoNativeChrome(page);
+    await expectNoSeriousA11y(page);
+  }
+  await page.getByRole("button", { name: "Recolher a navegação" }).click();
+  await page.getByRole("button", { name: "Pastas", exact: true }).hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Pastas");
+  await expectNoSeriousA11y(page);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Expandir a navegação" })).toHaveAttribute("aria-pressed", "true");
   await context.close();
 });

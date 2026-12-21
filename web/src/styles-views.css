@@ -175,3 +175,21 @@
 .busca:focus { border-color: var(--cobre); outline: 2px solid var(--cobre); outline-offset: 1px; }
 .conteudo-cabecalho { min-height: 62px; }
 @media (max-width: 900px) { .btn-pequeno { min-height: 44px; } }
+
+/* vazio e onboarding */
+.vazio { border: 1px dashed var(--linha-forte); border-radius: var(--raio); background: var(--superficie); padding: 28px 20px; text-align: center; }
+.vazio p { color: var(--tinta-2); max-width: 480px; margin: 0 auto 14px; }
+.vazio p.forte { color: var(--tinta); }
+.passos-onboarding { display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin: 0 auto 16px; text-align: left; counter-reset: passo; }
+.passos-onboarding li { display: flex; gap: 12px; align-items: center; }
+.passos-onboarding .passo-n {
+  width: 26px; height: 26px; border-radius: var(--raio); border: 1px solid var(--linha-forte); flex: none;
+  display: inline-flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 600; color: var(--cobre-forte);
+}
+.passos-onboarding li.feito .passo-n { background: var(--economia-fundo); border-color: var(--economia); }
+.passos-onboarding .passo-n .icon { width: 14px; height: 14px; }
+.marca-clara.marca-landing { color: var(--tinta); }
+.auth-topo .lang-btn:hover { background: var(--papel-2); }
+.topo-mobile .lang-btn:hover { background: var(--papel-2); }
+.auth-topo .marca-selo { flex: none; }
+@media (max-width: 900px) { .resumo-fatura { grid-template-columns: repeat(3, 1fr); gap: 8px; } }

@@ -23,7 +23,7 @@ function act(): void {
 
 <template>
   <div class="onboarding">
-    <h1>{{ t.groups }}</h1>
+    <header class="conteudo-cabecalho"><h1>{{ t.groups }}</h1></header>
     <div class="vazio">
       <p class="forte">{{ hasFolder ? t.emptyNeedsScan : t.emptyFolders }}</p>
       <ol class="passos-onboarding">

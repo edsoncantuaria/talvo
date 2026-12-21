@@ -150,3 +150,9 @@
 .trilho.colapsado .lang-menu { left: calc(100% + 8px); bottom: 0; }
 .topo-landing .lang-btn, .auth-topo .lang-btn { border-color: var(--linha-forte); color: var(--tinta); }
 .topo-landing .lang-btn { border-color: var(--petroleo-borda); color: var(--petroleo-texto); }
+
+/* segmento sem quebra: botões dividem a largura */
+.segmento { display: flex; flex-wrap: nowrap; max-width: 100%; width: max-content; }
+.segmento button { flex: 1 1 auto; text-align: center; white-space: nowrap; }
+.detalhe-regra .segmento, .formulario .segmento { width: 100%; }
+@media (max-width: 480px) { .segmento button { padding: 7px 8px; font-size: 12.5px; } }

@@ -93,6 +93,8 @@ export function markPaymentPaid(db: Db, paymentId: string): boolean {
     paymentId,
   );
   if (!payment || payment.status === "pago") return false;
+  // Cobrança cancelada localmente que o provedor confirma depois continua valendo:
+  // dinheiro recebido nunca é descartado.
   db.tx(() => {
     db.run("UPDATE payments SET status = 'pago' WHERE id = ?", payment.id);
     db.run("UPDATE invoices SET paid_cents = paid_cents + ? WHERE id = ?", payment.amountCents, payment.invoiceId);
@@ -105,4 +107,20 @@ export function recordWebhook(db: Db, provider: string, eventId: string): boolea
   if (existing) return false;
   db.run("INSERT INTO webhook_events (id, provider, event_id, created_at) VALUES (?, ?, ?, ?)", id("whk"), provider, eventId, nowIso());
   return true;
+}
+
+/** Cancels a pending charge locally. Paid charges are immutable: the amount
+    already received stays on the invoice. */
+export function cancelPayment(db: Db, companyId: string, paymentId: string): Payment {
+  const payment = db.get<Payment>(
+    "SELECT id, invoice_id AS invoiceId, company_id AS companyId, provider, amount_cents AS amountCents, installments, status, checkout_url AS checkoutUrl, pix_code AS pixCode, external_id AS externalId, created_at AS createdAt FROM payments WHERE id = ? AND company_id = ?",
+    paymentId, companyId,
+  );
+  if (!payment) throw new HttpError(404, "Cobrança não encontrada.");
+  if (payment.status === "pago") {
+    throw new HttpError(409, "Esta cobrança já foi paga e fica registrada na fatura. Só cobranças pendentes podem ser canceladas.");
+  }
+  if (payment.status === "cancelado") throw new HttpError(409, "Esta cobrança já foi cancelada.");
+  db.run("UPDATE payments SET status = 'cancelado' WHERE id = ?", payment.id);
+  return { ...payment, status: "cancelado" };
 }

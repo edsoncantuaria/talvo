@@ -6,7 +6,7 @@ export interface User { id: string; name: string; email: string; passwordHash: s
 export interface Company { id: string; ownerId: string; name: string; logo: string; plan: string; createdAt: string }
 export interface Folder {
   id: string; companyId: string; label: string; path: string;
-  rule: string; preferredPath: string; schedule: string; scheduleTime: string;
+  rule: string; preferredPath: string; schedule: string; scheduleTime: string; scheduleDay: number;
   nextRunAt: string | null; minSize: number; createdAt: string;
 }
 export interface Scan {
@@ -44,7 +44,8 @@ CREATE TABLE IF NOT EXISTS reset_tokens (id TEXT PRIMARY KEY, user_id TEXT NOT N
 CREATE TABLE IF NOT EXISTS folders (id TEXT PRIMARY KEY, company_id TEXT NOT NULL,
   label TEXT NOT NULL, path TEXT NOT NULL, rule TEXT NOT NULL DEFAULT 'newest',
   preferred_path TEXT NOT NULL DEFAULT '', schedule TEXT NOT NULL DEFAULT 'none',
-  schedule_time TEXT NOT NULL DEFAULT '03:00', next_run_at TEXT,
+  schedule_time TEXT NOT NULL DEFAULT '03:00', schedule_day INTEGER NOT NULL DEFAULT 1,
+  next_run_at TEXT,
   min_size INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS scans (id TEXT PRIMARY KEY, company_id TEXT NOT NULL,
   folder_id TEXT NOT NULL, trigger_kind TEXT NOT NULL, status TEXT NOT NULL,
@@ -84,6 +85,14 @@ export class Db {
     this.raw = new DatabaseSync(path);
     this.raw.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
     this.raw.exec(SCHEMA);
+    this.migrate();
+  }
+  /** Adds columns introduced after the first release to existing databases. */
+  private migrate(): void {
+    const cols = this.raw.prepare("PRAGMA table_info(folders)").all() as { name: string }[];
+    if (!cols.some((c) => c.name === "schedule_day")) {
+      this.raw.exec("ALTER TABLE folders ADD COLUMN schedule_day INTEGER NOT NULL DEFAULT 1");
+    }
   }
   run(sql: string, ...params: (string | number | null)[]): void {
     this.raw.prepare(sql).run(...params);

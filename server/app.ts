@@ -3,9 +3,10 @@ import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { z } from "zod";
 import type { Company, Db, Folder, Invoice, QuarantineItem, Scan, User } from "./db.js";
-import { nextRun, quarantineGroups, resolveAuthorized, restoreItem, runScan } from "./engine.js";
+import { allowedRoots, nextRun, quarantineGroups, reapplyRule, resolveAuthorized, restoreItem, runScan } from "./engine.js";
 import type { Mailer } from "./mail.js";
-import { createPayment, markPaymentPaid, paymentEnvFromProcess, recordWebhook } from "./payments.js";
+import { accountBackup, groupsCsv, reportCsv } from "./exports.js";
+import { cancelPayment, createPayment, markPaymentPaid, paymentEnvFromProcess, recordWebhook } from "./payments.js";
 import type { PaymentEnv } from "./payments.js";
 import {
   HttpError, RateLimiter, hashPassword, id, nowIso, sha256, token,
@@ -35,13 +36,14 @@ const folderSchema = z.object({
   rule: z.enum(["newest", "oldest", "preferred"]).default("newest"),
   preferredPath: z.string().max(1000).default(""),
   schedule: z.enum(["none", "daily", "weekly"]).default("none"),
-  scheduleTime: z.string().regex(/^\d{2}:\d{2}$/).default("03:00"),
+  scheduleTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default("03:00"),
+  scheduleDay: z.number().int().min(0).max(6).default(1),
   minSize: z.number().int().min(0).max(1_000_000_000_000).default(0),
 });
 
 const FOLDER_COLS = `id, company_id AS companyId, label, path, rule,
   preferred_path AS preferredPath, schedule, schedule_time AS scheduleTime,
-  next_run_at AS nextRunAt, min_size AS minSize, created_at AS createdAt`;
+  schedule_day AS scheduleDay, next_run_at AS nextRunAt, min_size AS minSize, created_at AS createdAt`;
 const SCAN_COLS = `id, company_id AS companyId, folder_id AS folderId,
   trigger_kind AS triggerKind, status, scanned, groups_count AS groupsCount,
   wasted_bytes AS wastedBytes, errors, started_at AS startedAt,
@@ -87,13 +89,18 @@ export function createApp(deps: AppDeps): Hono {
     return company;
   }
 
+  function isHttps(c: { req: { header: (n: string) => string | undefined } }): boolean {
+    return (process.env.APP_URL ?? "").startsWith("https://") ||
+      c.req.header("x-forwarded-proto") === "https";
+  }
+
   function startSession(c: never, userId: string): void {
     const raw = token("ses");
     const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000);
     db.run("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)",
       sha256(raw), userId, expires.toISOString());
     setCookie(c, "talvo_session", raw, {
-      httpOnly: true, sameSite: "Lax", path: "/", expires,
+      httpOnly: true, sameSite: "Lax", path: "/", expires, secure: isHttps(c),
     });
   }
 
@@ -229,16 +236,16 @@ export function createApp(deps: AppDeps): Hono {
     const folder: Folder = {
       id: id("fld"), companyId: company.id, label: body.label, path,
       rule: body.rule, preferredPath: preferred, schedule: body.schedule,
-      scheduleTime: body.scheduleTime,
-      nextRunAt: nextRun(body.schedule, body.scheduleTime),
+      scheduleTime: body.scheduleTime, scheduleDay: body.scheduleDay,
+      nextRunAt: nextRun(body.schedule, body.scheduleTime, new Date(), body.scheduleDay),
       minSize: body.minSize, createdAt: nowIso(),
     };
     db.run(
       `INSERT INTO folders (id, company_id, label, path, rule, preferred_path,
-         schedule, schedule_time, next_run_at, min_size, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         schedule, schedule_time, schedule_day, next_run_at, min_size, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       folder.id, folder.companyId, folder.label, folder.path, folder.rule,
-      folder.preferredPath, folder.schedule, folder.scheduleTime,
+      folder.preferredPath, folder.schedule, folder.scheduleTime, folder.scheduleDay,
       folder.nextRunAt, folder.minSize, folder.createdAt,
     );
     return c.json({ folder }, 201);
@@ -266,17 +273,23 @@ export function createApp(deps: AppDeps): Hono {
         : folder.preferredPath,
       schedule: body.schedule ?? folder.schedule,
       scheduleTime: body.scheduleTime ?? folder.scheduleTime,
+      scheduleDay: body.scheduleDay ?? folder.scheduleDay,
       minSize: body.minSize ?? folder.minSize,
     };
     db.run(
       `UPDATE folders SET label = ?, path = ?, rule = ?, preferred_path = ?,
-         schedule = ?, schedule_time = ?, next_run_at = ?, min_size = ?
+         schedule = ?, schedule_time = ?, schedule_day = ?, next_run_at = ?, min_size = ?
        WHERE id = ?`,
       merged.label, merged.path, merged.rule, merged.preferredPath,
-      merged.schedule, merged.scheduleTime,
-      nextRun(merged.schedule, merged.scheduleTime), merged.minSize, folder.id,
+      merged.schedule, merged.scheduleTime, merged.scheduleDay,
+      nextRun(merged.schedule, merged.scheduleTime, new Date(), merged.scheduleDay),
+      merged.minSize, folder.id,
     );
-    return c.json({ folder: ownFolder(company, folder.id) });
+    const updated = ownFolder(company, folder.id);
+    if (merged.rule !== folder.rule || merged.preferredPath !== folder.preferredPath) {
+      reapplyRule(db, updated);
+    }
+    return c.json({ folder: updated });
   });
 
   app.delete("/api/folders/:id", (c) => {
@@ -355,27 +368,66 @@ export function createApp(deps: AppDeps): Hono {
     return c.json({ item: restoreItem(db, company.id, c.req.param("id")) });
   });
 
+  app.get("/api/roots", (c) => {
+    sessionUser(c);
+    return c.json({ roots: allowedRoots() });
+  });
+
   app.get("/api/report", (c) => {
     const company = companyOf(sessionUser(c));
-    const totals = db.get<{ scans: number; wasted: number; quarantinedBytes: number; quarantinedItems: number }>(
+    const latest = `SELECT s.id FROM scans s JOIN folders f ON f.id = s.folder_id
+      WHERE s.company_id = ? AND s.status = 'done' AND s.started_at =
+        (SELECT MAX(x.started_at) FROM scans x WHERE x.folder_id = s.folder_id AND x.status = 'done')`;
+    const totals = db.get<{
+      scans: number; found: number; wasted: number;
+      quarantinedBytes: number; quarantinedItems: number;
+    }>(
       `SELECT (SELECT COUNT(*) FROM scans WHERE company_id = ? AND status = 'done') AS scans,
-         COALESCE((SELECT wasted_bytes FROM scans WHERE company_id = ? AND status = 'done'
-           ORDER BY started_at DESC LIMIT 1), 0) AS wasted,
+         COALESCE((SELECT SUM(wasted_bytes) FROM scans WHERE id IN (${latest})), 0) AS found,
+         COALESCE((SELECT SUM(g.size) FROM dup_groups g JOIN dup_files f ON f.group_id = g.id
+           WHERE g.scan_id IN (${latest}) AND f.keep = 0 AND f.quarantined = 0), 0) AS wasted,
          COALESCE((SELECT SUM(size) FROM quarantine_items
            WHERE company_id = ? AND status = 'quarantined'), 0) AS quarantinedBytes,
          (SELECT COUNT(*) FROM quarantine_items
            WHERE company_id = ? AND status = 'quarantined') AS quarantinedItems`,
-      company.id, company.id, company.id, company.id,
+      company.id, company.id, company.id, company.id, company.id,
     );
     const history = db.all(
       `SELECT scans.id, scans.started_at AS startedAt, scans.groups_count AS groupsCount,
-         scans.wasted_bytes AS wastedBytes, scans.scanned, folders.label AS folderLabel
+         scans.wasted_bytes AS wastedBytes, scans.scanned, scans.trigger_kind AS triggerKind,
+         folders.label AS folderLabel
        FROM scans JOIN folders ON folders.id = scans.folder_id
        WHERE scans.company_id = ? AND scans.status = 'done'
        ORDER BY scans.started_at DESC LIMIT 30`,
       company.id,
     );
     return c.json({ totals, history });
+  });
+
+  function download(c: { header: (n: string, v: string) => void }, name: string, type: string): void {
+    c.header("Content-Type", `${type}; charset=utf-8`);
+    c.header("Content-Disposition", `attachment; filename="${name}"`);
+  }
+
+  app.get("/api/export/groups.csv", (c) => {
+    const company = companyOf(sessionUser(c));
+    const csv = groupsCsv(db, company.id, c.req.query("scan") ?? "");
+    if (csv === null) throw new HttpError(404, "Varredura não encontrada.");
+    download(c, "talvo-grupos.csv", "text/csv");
+    return c.body(csv);
+  });
+
+  app.get("/api/export/report.csv", (c) => {
+    const company = companyOf(sessionUser(c));
+    download(c, "talvo-economia.csv", "text/csv");
+    return c.body(reportCsv(db, company.id));
+  });
+
+  app.get("/api/export/backup.json", (c) => {
+    const user = sessionUser(c);
+    const company = companyOf(user);
+    download(c, "talvo-backup.json", "application/json");
+    return c.body(JSON.stringify(accountBackup(db, company.id, user.email), null, 2));
   });
 
   app.get("/api/invoices", (c) => {
@@ -431,6 +483,11 @@ export function createApp(deps: AppDeps): Hono {
       deps.paymentEnv ?? paymentEnvFromProcess(), deps.fetchFn ?? fetch,
     );
     return c.json({ payment }, 201);
+  });
+
+  app.post("/api/payments/:id/cancel", (c) => {
+    const company = companyOf(sessionUser(c));
+    return c.json({ payment: cancelPayment(db, company.id, c.req.param("id")) });
   });
 
   app.post("/api/webhooks/stripe", async (c) => {

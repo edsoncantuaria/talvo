@@ -1,15 +1,20 @@
 {
-  "nome": "Talvo",
+  "nome": {
+    "atual": "Talvo",
+    "decisao": "mantido; ver TALVO-NOTAS.md (validação do agy e bloqueio registrados)",
+    "candidato": "Duvra",
+    "dominio": "nunca registrar; INPI não verificado"
+  },
   "slug": "talvo",
   "descricao": "Limpeza de arquivos duplicados para empresas: motor dupfind em C e painel de revisão mestre-detalhe com varreduras agendadas e quarentena reversível.",
-  "renovacao": "36/42 — identidade 'mesa de conferência de cópias' substitui aço-azul/Archivo Narrow (commit 81d5f5d não publicado, incorporado como história; substituição justificada em TALVO-NOTAS.md: campo saturado na landing inteira e pilha de cartões desenhada competindo com o produto, diagnosticado pelo coordenador nos prints de antes)",
+  "renovacao": "36/42 — identidade 'mesa de conferência de cópias' substitui aço-azul/Archivo Narrow (commit 81d5f5d não publicado, incorporado como história; substituição justificada em TALVO-NOTAS.md: campo saturado na landing inteira e pilha de cartões desenhada competindo com o produto, diagnosticado pelo coordenador nos prints de antes). Implementada, verificada e mergeada em main.",
   "fingerprint": {
     "layout": "mesa de conferência de cópias: landing assimétrica com uma única prova de interface real interativa (cópias → mantida pela regra → quarentena → régua de economia assentando) sobre papel frio; app em revisão mestre-detalhe — coluna de grupos ordenada por desperdício à esquerda, detalhe do grupo à direita com cópias, mantida marcada, caminho/hash/tamanho/data e ação de quarentena; pastas, quarentena, economia, plano e empresa com destinos próprios",
     "tipografia": "IBM Plex Sans 400/500/600 interface + IBM Plex Mono para hash, caminhos e valores tabulares, @fontsource embutido sem CDN, peso máximo 600, sem display condensada",
     "cor": "papel frio de trabalho #EEF0EC dominante, superfície #FCFDFB, tinta grafite-esverdeada #1C2420, trilho de navegação verde-petróleo profundo #123B36 só na navegação, acento cobre-queimado contido #B4552D em ação/foco/cópia mantida (AA conferido), verde só economia/pago, âmbar só quarentena/atenção, vermelho só erro",
-    "forma": "fichas de cópia sobrepostas que colapsam na mantida com selo cobre, régua de economia como trilho sob o grupo revisado, raio máximo 6px, sem sombra decorativa, sem pílula, hash truncado em mono como textura de dados",
+    "forma": "lista de grupos com mini fichas de cópia (mantida em cobre, quarentenada em âmbar) e régua de economia como trilho sob o cabeçalho; detalhe do grupo com cópias em fichas bordadas; raio máximo 6px, sem sombra decorativa, sem pílula, hash em mono como textura de dados",
     "navegacao": "sidebar verde-petróleo colapsável para coluna só de ícones com tooltip próprio, aria-label e estado persistido; barra inferior de destinos no celular; sem numeração nem contador em menu/abas",
-    "movimento": "as cópias do grupo colapsam na mantida e a régua de economia assenta sob a ficha ao quarentenar (transform/opacity 60fps); reduced-motion mostra o estado final direto"
+    "movimento": "ao mover para a quarentena as cópias saem (opacity + translateX) e a régua de economia assenta (largura); restaurar desfaz; transform/opacity 160–420ms; com reduced-motion o estado final é imediato (testado em e2e)"
   },
   "gate_46_vizinhos": {
     "Talpa": "difere layout (leitura com rodapé de citações vs mesa de revisão mestre-detalhe), tipografia (Noto vs IBM Plex), cor (verde-tinta #1E6B4A vs cobre #B4552D), forma (citações vs fichas de cópia), movimento (sublinhado cresce vs colapso) — 5/6",
@@ -53,5 +58,12 @@
     "logo texto puro sem marca de pacote"
   ],
   "campo": "papel frio #EEF0EC de trabalho com superfície #FCFDFB; petróleo #123B36 confinado ao trilho de navegação e ao selo do produto; cobre #B4552D contido em ação, foco e cópia mantida",
-  "layout": "Forma: fichas de cópia que colapsam na mantida com régua de economia assentando, raio máx 6 sem pílula; Navegação: sidebar petróleo colapsável só-ícones com tooltip próprio e barra inferior no celular; Anti-padrão: campo saturado na landing, ilustração inventada competindo, cards iguais, numeração em menu, title nativo; Campo: papel frio dominante com petróleo só na navegação e cobre contido; motor dupfind em C11 (tamanho, amostra, SHA-256 completo, threads, JSON, dry-run padrão, hardlink não conta) com painel Vue 3 + Hono + node:sqlite, pastas autorizadas dentro de raízes permitidas, varredura sob demanda/agendada diária/semanal com hora própria, regra de manter (mais nova/antiga/pasta preferida) refletida na revisão, quarentena reversível com confirmação e restauração, relatório de economia com histórico e exportação CSV, backup da conta sem segredo, cobrança Pix/Stripe/Mercado Pago 1-12x parcial com webhook assinado e cancelamento preservando o pago, empresa com foto, recuperação de senha SMTP; animação-assinatura: cópias colapsam na mantida e a régua assenta ao quarentenar, reduced-motion estado final"
+  "layout": "Forma: fichas de cópia que colapsam na mantida com régua de economia assentando, raio máx 6 sem pílula; Navegação: sidebar petróleo colapsável só-ícones com tooltip próprio e barra inferior no celular; Anti-padrão: campo saturado na landing, ilustração inventada competindo, cards iguais, numeração em menu, title nativo; Campo: papel frio dominante com petróleo só na navegação e cobre contido; motor dupfind em C11 (tamanho, amostra, SHA-256 completo, threads, JSON, dry-run padrão, hardlink não conta) com painel Vue 3 + Hono + node:sqlite, pastas autorizadas dentro de raízes permitidas, varredura sob demanda/agendada diária/semanal com hora própria, regra de manter (mais nova/antiga/pasta preferida) refletida na revisão, quarentena reversível com confirmação e restauração, relatório de economia com histórico e exportação CSV, backup da conta sem segredo, cobrança Pix/Stripe/Mercado Pago 1-12x parcial com webhook assinado e cancelamento preservando o pago, empresa com foto, recuperação de senha SMTP; animação-assinatura: cópias colapsam na mantida e a régua assenta ao quarentenar, reduced-motion estado final",
+  "landing": "prova de interface interativa única (grupo contrato-2026.pdf com regra mantida nova/antiga, mover para a quarentena, restaurar), rotulada como exemplo; sem foto nem ilustração inventada",
+  "qa": {
+    "check": "verde",
+    "test": "verde (18 Vitest + fixtures C)",
+    "e2e": "verde (6 testes)",
+    "build": "verde"
+  }
 }

@@ -2,9 +2,26 @@
 
 ## Não publicada
 
-- Display da landing em Archivo Narrow (grotesca condensada, OFL, woff2
-  local): manchete, títulos de seção, números de passo, preço e total de
-  economia. Corpo e UI seguem em Inter; hash segue em mono.
+- Renovação 36/42: identidade "mesa de conferência de cópias" (papel frio,
+  trilho petróleo só na navegação, cobre contido em ação e cópia mantida,
+  IBM Plex Sans e Mono embutidas) no lugar do campo aço-azul e da Archivo Narrow.
+- Painel com revisão mestre-detalhe (grupos por espaço recuperável à
+  esquerda, cópias e regra à direita), navegação lateral recolhível com
+  tooltip próprio, barra inferior no celular e vazio guiado de primeira pasta.
+- Controles próprios em todo o painel (select, hora, número, segmento,
+  chave, menu, modal, toast, disclosure, arquivo); nenhum controle nativo,
+  `title`, `alert`, `confirm` ou `details`.
+- Landing nova: uma prova de interface interativa (regra de cópia mantida,
+  quarentena e restauração) no lugar da pilha de cartões desenhada.
+- Trocar a regra de cópia mantida reflete na revisão sem nova varredura.
+- Agendamento semanal com dia da semana e hora escolhidos; remarcar e cancelar.
+- Exportação em CSV (grupos e relatório) e backup JSON da conta sem segredos.
+- Cancelar cobrança pendente preservando o valor já pago; cookie `Secure`
+  atrás de HTTPS; raízes autorizadas visíveis no painel.
+- Relatório de economia por última varredura de cada pasta, descontando o
+  que já está na quarentena.
+- Testes: jornada e2e com dado criado, axe nas seis telas, reduced-motion,
+  isolamento entre empresas, exportações, cobrança e ícones.
 
 ## 1.0.0 — 2026-12-12
 

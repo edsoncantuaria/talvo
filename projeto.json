@@ -1,34 +1,57 @@
 {
   "nome": "Talvo",
   "slug": "talvo",
-  "descricao": "Limpeza de arquivos duplicados para empresas: motor dupfind em C e painel com varreduras agendadas e quarentena reversível.",
+  "descricao": "Limpeza de arquivos duplicados para empresas: motor dupfind em C e painel de revisão mestre-detalhe com varreduras agendadas e quarentena reversível.",
+  "renovacao": "36/42 — identidade 'mesa de conferência de cópias' substitui aço-azul/Archivo Narrow (commit 81d5f5d não publicado, incorporado como história; substituição justificada em TALVO-NOTAS.md: campo saturado na landing inteira e pilha de cartões desenhada competindo com o produto, diagnosticado pelo coordenador nos prints de antes)",
+  "fingerprint": {
+    "layout": "mesa de conferência de cópias: landing assimétrica com uma única prova de interface real interativa (cópias → mantida pela regra → quarentena → régua de economia assentando) sobre papel frio; app em revisão mestre-detalhe — coluna de grupos ordenada por desperdício à esquerda, detalhe do grupo à direita com cópias, mantida marcada, caminho/hash/tamanho/data e ação de quarentena; pastas, quarentena, economia, plano e empresa com destinos próprios",
+    "tipografia": "IBM Plex Sans 400/500/600 interface + IBM Plex Mono para hash, caminhos e valores tabulares, @fontsource embutido sem CDN, peso máximo 600, sem display condensada",
+    "cor": "papel frio de trabalho #EEF0EC dominante, superfície #FCFDFB, tinta grafite-esverdeada #1C2420, trilho de navegação verde-petróleo profundo #123B36 só na navegação, acento cobre-queimado contido #B4552D em ação/foco/cópia mantida (AA conferido), verde só economia/pago, âmbar só quarentena/atenção, vermelho só erro",
+    "forma": "fichas de cópia sobrepostas que colapsam na mantida com selo cobre, régua de economia como trilho sob o grupo revisado, raio máximo 6px, sem sombra decorativa, sem pílula, hash truncado em mono como textura de dados",
+    "navegacao": "sidebar verde-petróleo colapsável para coluna só de ícones com tooltip próprio, aria-label e estado persistido; barra inferior de destinos no celular; sem numeração nem contador em menu/abas",
+    "movimento": "as cópias do grupo colapsam na mantida e a régua de economia assenta sob a ficha ao quarentenar (transform/opacity 60fps); reduced-motion mostra o estado final direto"
+  },
+  "gate_46_vizinhos": {
+    "Talpa": "difere layout (leitura com rodapé de citações vs mesa de revisão mestre-detalhe), tipografia (Noto vs IBM Plex), cor (verde-tinta #1E6B4A vs cobre #B4552D), forma (citações vs fichas de cópia), movimento (sublinhado cresce vs colapso) — 5/6",
+    "Ralbis": "difere layout (grade de quadras vs revisão), tipografia (Mona/Azeret vs IBM Plex), cor (lima #C4E538 vs cobre), forma (células com marcador vs fichas colapsando), navegação (faixa superior vs sidebar), movimento (drawer vs colapso) — 6/6",
+    "Exvia": "difere tipografia (Schibsted/Fragment vs IBM Plex), cor (ciano-aço #0F6E8C vs cobre), forma (régua segmentada vs fichas), movimento (varredura cruza vs colapso); navegação colide (sidebar colapsável nos dois), layout parcial — 4/6",
+    "Iltro": "difere layout (livro de conferência com faixa superior vs mesa de revisão com sidebar), tipografia (Epilogue/Roboto Mono vs IBM Plex), cor (navy/cobalto vs petróleo/cobre), forma (linhas de extrato vs fichas de cópia), movimento (linha desliza no extrato vs colapso e assenta) — 5/6",
+    "Verla": "difere layout (três zonas com rio de leitura vs revisão mestre-detalhe), tipografia (Lora/Mulish vs IBM Plex), forma (rio/etiquetas vs fichas), movimento; cor parcial (papel frio #EEF0F4 vs #EEF0EC e coluna profunda em comum), navegação colide (coluna colapsável) — 4/6, registrado com a colisão parcial",
+    "Alvra": "difere layout (planta baixa vs mesa de revisão), tipografia (Archivo vs IBM Plex), forma (planta/cotas vs fichas), movimento (cômodos vs colapso); cor parcial (família petróleo: azul-petróleo #083F3E + laranja #E86A33 vs verde-petróleo #123B36 + cobre #B4552D), navegação colide (rail) — 4/6, registrado com a colisão parcial",
+    "Bancada": "difere layout (estações de bancada vs revisão), tipografia (Bricolage/Inter/JetBrains vs IBM Plex), forma (ficha picotada com presilha vs fichas de cópia colapsando), movimento; cor parcial (verde-acinzentado profundo + papel quente + vermelho vs papel frio + petróleo + cobre), navegação colide (sidebar) — 4/6",
+    "Dia 20": "difere layout (régua de ano vs revisão), cor (pedra/vinho vs papel/petróleo/cobre), forma (selo deslizante vs fichas), navegação, movimento; tipografia parcial (IBM Plex Mono compartilhado como mono, interface e display distintas) — 5/6, colisão parcial registrada",
+    "waitup": "CLI CRT âmbar (terminal, não painel web): superfície e domínio incomparáveis; tipografia parcial IBM Plex registrada honestamente",
+    "Talvo anterior": "vs o próprio Talvo atual (aço-azul #0A3448, Archivo Narrow+Inter, pilha de cartões desenhada, topbar+abas, tabela com régua): muda campo, tipografia, layout da landing, navegação e forma — 5/6"
+  },
   "paleta": [
-    "#0A3448 campo-aco-azul",
-    "#062331 campo-profundo",
-    "#0E5A7D acao-aco",
-    "#7FC4DE aco-claro-sobre-campo",
-    "#EDEEF0 app-fundo",
-    "#FFFFFF superficie",
-    "#17191C tinta",
-    "#565D66 tinta-secundaria",
-    "#14665A ok-lagoa",
-    "#9C2B1E erro-tijolo"
+    "#EEF0EC papel-frio-trabalho",
+    "#FCFDFB superficie",
+    "#1C2420 tinta-grafite-esverdeada",
+    "#5C6660 tinta-secundaria",
+    "#123B36 trilho-petroleo-navegacao",
+    "#B4552D cobre-queimado-acao",
+    "#8A3A1C cobre-foco",
+    "#1E6B45 economia-pago",
+    "#9A6A12 ambar-quarentena",
+    "#A61C2E erro",
+    "#D8DDD5 linha",
+    "#F3F5F1 papel-fundo-2"
   ],
   "fontes": [
-    "Archivo Narrow (display)",
-    "Inter"
+    "IBM Plex Sans (interface, 400/500/600)",
+    "IBM Plex Mono (hash, caminhos, tabular)"
   ],
-  "forma": "tabela de grupos com régua de economia proporcional e hash truncado como assinatura, raio 6-8 sem pílula",
-  "navegacao": "palavras no topo que viram barra inferior padrão no celular, tela principal é a tabela de grupos duplicados",
+  "icones": "lucide-static 1.94.0 embutido (Files como marca do produto em selo petróleo; Copy, ArchiveRestore, ScanLine, HardDrive, Receipt, Building2, ShieldCheck nos destinos; Layers evitada por colidir com Gralo)",
   "anti_padrao": [
-    "hero em 2 colunas",
-    "grade de cards iguais",
-    "sidebar padrão",
-    "pastel dominante",
-    "bloco saturado no app",
-    "carimbo inclinado",
-    "forma lúdica"
+    "campo saturado ocupando a landing inteira",
+    "pilha de cartões/arquivos desenhada como ilustração inventada",
+    "hero centralizado + gradiente + glassmorphism",
+    "cards SaaS iguais",
+    "numeração ou contador em menu",
+    "title nativo como tooltip",
+    "peso acima de 600 ou raio acima de 6px",
+    "logo texto puro sem marca de pacote"
   ],
-  "campo": "aço-azul profundo matiz 200 na landing e app neutro cinza/tinta denso com aço só em acento fino",
-  "layout": "Forma: tabela de grupos com régua de economia proporcional e hash truncado como assinatura, raio 6-8 sem pílula; Navegação: palavras no topo que viram barra inferior padrão no celular, tela principal é a tabela de grupos duplicados; Anti-padrão: hero em 2 colunas, grade de cards iguais, sidebar padrão, pastel dominante, bloco saturado no app, carimbo inclinado, forma lúdica; Campo: aço-azul profundo matiz 200 na landing e app neutro cinza/tinta denso com aço só em acento fino; motor dupfind em C11 (tamanho, amostra, SHA-256 completo, threads, JSON) com painel Vue 3 + Hono + node:sqlite, varreduras agendadas em pastas autorizadas, regra de manter, quarentena reversível com confirmação, relatório de economia, cobrança Mercado Pago/Stripe/Pix 1-12x com parcial e webhook assinado, logo da empresa; animação-assinatura: a régua de economia assenta sob a tabela ao abrir os grupos, reduced-motion troca direto"
+  "campo": "papel frio #EEF0EC de trabalho com superfície #FCFDFB; petróleo #123B36 confinado ao trilho de navegação e ao selo do produto; cobre #B4552D contido em ação, foco e cópia mantida",
+  "layout": "Forma: fichas de cópia que colapsam na mantida com régua de economia assentando, raio máx 6 sem pílula; Navegação: sidebar petróleo colapsável só-ícones com tooltip próprio e barra inferior no celular; Anti-padrão: campo saturado na landing, ilustração inventada competindo, cards iguais, numeração em menu, title nativo; Campo: papel frio dominante com petróleo só na navegação e cobre contido; motor dupfind em C11 (tamanho, amostra, SHA-256 completo, threads, JSON, dry-run padrão, hardlink não conta) com painel Vue 3 + Hono + node:sqlite, pastas autorizadas dentro de raízes permitidas, varredura sob demanda/agendada diária/semanal com hora própria, regra de manter (mais nova/antiga/pasta preferida) refletida na revisão, quarentena reversível com confirmação e restauração, relatório de economia com histórico e exportação CSV, backup da conta sem segredo, cobrança Pix/Stripe/Mercado Pago 1-12x parcial com webhook assinado e cancelamento preservando o pago, empresa com foto, recuperação de senha SMTP; animação-assinatura: cópias colapsam na mantida e a régua assenta ao quarentenar, reduced-motion estado final"
 }

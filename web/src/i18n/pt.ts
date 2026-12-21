@@ -1,7 +1,7 @@
 export const pt = {
   docTitle: "Talvo — arquivos duplicados da empresa, sem apagar nada",
   tagline: "Arquivos duplicados da empresa, espaço recuperado sem apagar nada.",
-  heroTitle: "O mesmo arquivo, guardado cinco vezes.",
+  heroTitle: "O mesmo arquivo, guardado três vezes.",
   heroBody: "Varredura nas pastas autorizadas com o motor dupfind em C: tamanho, amostra e SHA-256 completo. Nada é apagado. As cópias excedentes vão para uma quarentena que se restaura em um clique.",
   heroNote: "Pastas só dentro das raízes liberadas no servidor. Fora delas, a recusa é imediata.",
   start: "Autorizar a primeira pasta",

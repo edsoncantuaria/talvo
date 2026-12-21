@@ -3,7 +3,7 @@ import type { Messages } from "./pt";
 export const en: Messages = {
   docTitle: "Talvo — company duplicate files, nothing deleted",
   tagline: "Company duplicate files found, space reclaimed without deleting anything.",
-  heroTitle: "The same file, stored five times.",
+  heroTitle: "The same file, stored three times.",
   heroBody: "Scans authorized folders with the dupfind engine in C: size, sample and full SHA-256. Nothing is deleted. Extra copies move to a quarantine that restores in one click.",
   heroNote: "Folders only inside the roots released on the server. Anything outside is refused right away.",
   start: "Authorize the first folder",

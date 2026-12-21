@@ -104,3 +104,10 @@ Grep anti-ferramenta no diff de cada commit: limpo. Falso positivo conhecido: `c
 - Bandeira ES (flag-icons) pesa ~81 kB; aceito.
 - AllDup e Duplicate Cleaner não pesquisados; designspells.com inacessível (429).
 - Nome: aguardando agy (quota reseta em ~3h).
+
+## 8. Correção da landing pós-revisão (21/12/2026, branch `correcao-landing`)
+
+- Passos numerados 01/02/03 trocados por ícones do pacote lucide já embutido (pasta, agenda, arquivo), em lista sem ordinal.
+- Headline alinhada à prova de 3 cópias: "guardado três vezes" / "stored three times" / "guardado tres veces".
+- A prova mostra o recuperável do grupo (9,2 MB recuperáveis) antes da ação e só passa a "recuperados" depois de mover.
+- Verificação local após a mudança: `npm run check` passou; `npm test` 18/18; `npm run build` passou; `npx playwright test` 6/6; capturas regeneradas (`capturas-depois/`, `docs/assets/`, `web/public/og.png`); `landing-inicial-1440` e `landing-fim-1440` conferidas. Sem deploy.

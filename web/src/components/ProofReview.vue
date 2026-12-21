@@ -23,7 +23,7 @@ const options = computed(() => [
   { value: "newest", label: t.value.ruleNewest },
   { value: "oldest", label: t.value.ruleOldest },
 ]);
-const recovered = computed(() => (moved.value ? SIZE * (copies.length - 1) : 0));
+const extraBytes = SIZE * (copies.length - 1);
 const ruler = computed(() => (moved.value ? 100 : 0));
 const fmt = (d: Date): string => new Intl.DateTimeFormat(locale.value, { dateStyle: "medium" }).format(d);
 </script>
@@ -57,7 +57,7 @@ const fmt = (d: Date): string => new Intl.DateTimeFormat(locale.value, { dateSty
           <span class="regua-seg livre regua-assenta" :style="{ width: `${ruler}%` }" />
         </div>
         <p class="prova-total">
-          <strong class="mono">{{ bytes(recovered, locale) }}</strong> {{ t.proofRecovered }}
+          <strong class="mono">{{ bytes(extraBytes, locale) }}</strong> {{ moved ? t.proofRecovered : t.recoverable }}
         </p>
       </div>
       <button type="button" class="btn btn-vazado" :aria-pressed="moved" @click="moved = !moved">

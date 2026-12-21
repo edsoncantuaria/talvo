@@ -3,7 +3,7 @@ import type { Messages } from "./pt";
 export const es: Messages = {
   docTitle: "Talvo — archivos duplicados de la empresa, sin borrar nada",
   tagline: "Archivos duplicados de la empresa, espacio recuperado sin borrar nada.",
-  heroTitle: "El mismo archivo, guardado cinco veces.",
+  heroTitle: "El mismo archivo, guardado tres veces.",
   heroBody: "Análisis de las carpetas autorizadas con el motor dupfind en C: tamaño, muestra y SHA-256 completo. No se borra nada. Las copias sobrantes van a una cuarentena que se restaura con un clic.",
   heroNote: "Carpetas solo dentro de las raíces liberadas en el servidor. Fuera de ellas, el rechazo es inmediato.",
   start: "Autorizar la primera carpeta",

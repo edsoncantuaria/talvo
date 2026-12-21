@@ -37,11 +37,11 @@ const { t, locale } = useCtx();
 
       <section class="secao">
         <h2>{{ t.howTitle }}</h2>
-        <ol class="como-lista">
-          <li><span class="como-n">01</span><div><h3>{{ t.how1t }}</h3><p>{{ t.how1 }}</p></div></li>
-          <li><span class="como-n">02</span><div><h3>{{ t.how2t }}</h3><p>{{ t.how2 }}</p></div></li>
-          <li><span class="como-n">03</span><div><h3>{{ t.how3t }}</h3><p>{{ t.how3 }}</p></div></li>
-        </ol>
+        <ul class="como-lista">
+          <li><Icon name="folder-plus" /><div><h3>{{ t.how1t }}</h3><p>{{ t.how1 }}</p></div></li>
+          <li><Icon name="calendar-clock" /><div><h3>{{ t.how2t }}</h3><p>{{ t.how2 }}</p></div></li>
+          <li><Icon name="archive" /><div><h3>{{ t.how3t }}</h3><p>{{ t.how3 }}</p></div></li>
+        </ul>
       </section>
 
       <section class="secao">

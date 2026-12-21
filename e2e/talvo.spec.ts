@@ -27,11 +27,12 @@ test("landing: prova interativa, FAQ, idioma por bandeira, sem controle nativo n
   await expect(kept).toContainText("backup/contrato-2026 (1).pdf");
   await page.getByRole("radio", { name: "A mais antiga" }).click();
   await expect(kept).toContainText("arquivo/contrato-2026-final.pdf");
+  await expect(page.locator(".prova-total")).toContainText("9,2 MB recuperáveis");
   await page.getByRole("button", { name: "Mover para a quarentena" }).click();
-  await expect(page.locator(".prova-total")).toContainText("9,2 MB");
+  await expect(page.locator(".prova-total")).toContainText("9,2 MB recuperados");
   await expect(page.locator(".ficha-copia-prova.saiu")).toHaveCount(2);
   await page.getByRole("button", { name: "Restaurar as cópias" }).click();
-  await expect(page.locator(".prova-total")).toContainText("0 B");
+  await expect(page.locator(".prova-total")).toContainText("9,2 MB recuperáveis");
 
   const faq = page.getByRole("button", { name: "O Talvo apaga arquivos?" });
   await expect(faq).toHaveAttribute("aria-expanded", "false");
@@ -41,11 +42,11 @@ test("landing: prova interativa, FAQ, idioma por bandeira, sem controle nativo n
 
   await page.getByRole("button", { name: /Idioma: Português/ }).click();
   await page.getByRole("option", { name: "English (US)" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("stored five times");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("stored three times");
   expect(await page.evaluate(() => document.documentElement.lang)).toBe("en-US");
   await page.getByRole("button", { name: /Language: English/ }).click();
   await page.getByRole("option", { name: "Español (España)" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("guardado cinco veces");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("guardado tres veces");
   await page.getByRole("button", { name: /Idioma: Español/ }).click();
   await page.getByRole("option", { name: "Português (Brasil)" }).click();
   expect(errors).toEqual([]);

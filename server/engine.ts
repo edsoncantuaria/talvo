@@ -80,13 +80,44 @@ export function chooseKeep(
   return best;
 }
 
-export function nextRun(schedule: string, time: string, from = new Date()): string | null {
+/** Next scheduled run. Weekly runs use `weekday` (0 = Sunday) when given;
+    without it they fall back to "same weekday as now". */
+export function nextRun(
+  schedule: string, time: string, from = new Date(), weekday?: number,
+): string | null {
   if (schedule === "none") return null;
   const [hh, mm] = time.split(":").map((v) => Number(v) || 0);
   const next = new Date(from);
   next.setHours(hh ?? 3, mm ?? 0, 0, 0);
-  if (next <= from) next.setDate(next.getDate() + (schedule === "weekly" ? 7 : 1));
+  if (schedule === "weekly" && weekday !== undefined) {
+    next.setDate(next.getDate() + ((weekday - next.getDay() + 7) % 7));
+    if (next <= from) next.setDate(next.getDate() + 7);
+  } else if (next <= from) {
+    next.setDate(next.getDate() + (schedule === "weekly" ? 7 : 1));
+  }
   return next.toISOString();
+}
+
+/** Re-applies the keep rule to the latest scan of a folder without rescanning.
+    Groups already (partly) quarantined are left alone. */
+export function reapplyRule(db: Db, folder: Folder): void {
+  const scan = db.get<{ id: string }>(
+    "SELECT id FROM scans WHERE folder_id = ? AND status = 'done' ORDER BY started_at DESC LIMIT 1",
+    folder.id,
+  );
+  if (!scan) return;
+  const groups = db.all<{ id: string }>("SELECT id FROM dup_groups WHERE scan_id = ?", scan.id);
+  db.tx(() => {
+    for (const group of groups) {
+      const files = db.all<{ id: string; path: string; mtime: number; quarantined: number }>(
+        "SELECT id, path, mtime, quarantined FROM dup_files WHERE group_id = ? ORDER BY path",
+        group.id,
+      );
+      if (files.some((f) => f.quarantined === 1)) continue;
+      const keepIdx = chooseKeep(files, folder.rule, folder.preferredPath);
+      files.forEach((f, i) => db.run("UPDATE dup_files SET keep = ? WHERE id = ?", i === keepIdx ? 1 : 0, f.id));
+    }
+  });
 }
 
 export async function runScan(
@@ -126,7 +157,7 @@ export async function runScan(
       );
       if (triggerKind === "scheduled") {
         db.run("UPDATE folders SET next_run_at = ? WHERE id = ?",
-          nextRun(folder.schedule, folder.scheduleTime), folder.id);
+          nextRun(folder.schedule, folder.scheduleTime, new Date(), folder.scheduleDay), folder.id);
       }
     });
   } catch (err) {
@@ -144,7 +175,7 @@ export async function runDueScans(db: Db, now = new Date()): Promise<number> {
   const due = db.all<Folder>(
     `SELECT id, company_id AS companyId, label, path, rule,
        preferred_path AS preferredPath, schedule, schedule_time AS scheduleTime,
-       next_run_at AS nextRunAt, min_size AS minSize, created_at AS createdAt
+       schedule_day AS scheduleDay, next_run_at AS nextRunAt, min_size AS minSize, created_at AS createdAt
      FROM folders WHERE schedule != 'none' AND next_run_at IS NOT NULL AND next_run_at <= ?`,
     now.toISOString(),
   );
@@ -240,7 +271,7 @@ export function restoreItem(db: Db, companyId: string, itemId: string): Quaranti
     throw new HttpError(409, "O arquivo não está mais na quarentena. Não é possível restaurar.");
   }
   if (existsSync(item.originalPath)) {
-    throw new HttpError(409, "Já existe um arquivo no caminho original. Não sobrescrevo nada.");
+    throw new HttpError(409, "Já existe um arquivo no caminho original. Nada é sobrescrito: mover ou renomear o arquivo atual e tentar de novo.");
   }
   mkdirSync(dirname(item.originalPath), { recursive: true });
   try { renameSync(item.quarantinePath, item.originalPath); }

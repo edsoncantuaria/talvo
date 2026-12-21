@@ -1,0 +1,13 @@
+{
+  "name": "Talvo",
+  "short_name": "Talvo",
+  "description": "Arquivos duplicados da empresa, espaço recuperado sem apagar nada.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eef0ec",
+  "theme_color": "#123b36",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

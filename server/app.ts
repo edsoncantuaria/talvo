@@ -2,24 +2,17 @@ import { Hono } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { z } from "zod";
-import type { Company, Db, Folder, Invoice, QuarantineItem, Scan, User } from "./db.js";
-import { nextRun, quarantineGroups, resolveAuthorized, restoreItem, runScan } from "./engine.js";
-import type { Mailer } from "./mail.js";
-import { createPayment, markPaymentPaid, paymentEnvFromProcess, recordWebhook } from "./payments.js";
-import type { PaymentEnv } from "./payments.js";
+import { registerBillingRoutes } from "./billing-routes.js";
+import type { AppDeps, RouteCtx } from "./context.js";
+import type { Company, Folder, QuarantineItem, Scan, User } from "./db.js";
+import { registerReportRoutes } from "./report-routes.js";
+import { nextRun, quarantineGroups, reapplyRule, resolveAuthorized, restoreItem, runScan } from "./engine.js";
 import {
-  HttpError, RateLimiter, hashPassword, id, nowIso, sha256, token,
-  verifyMpSignature, verifyPassword, verifyStripeSignature,
+  HttpError, RateLimiter, hashPassword, id, nowIso, sha256, token, verifyPassword,
 } from "./util.js";
 
-export interface AppDeps {
-  db: Db;
-  mailer: Mailer;
-  paymentEnv?: PaymentEnv;
-  fetchFn?: typeof fetch;
-}
+export type { AppDeps };
 
-const PLAN_PRICE_CENTS = 14900;
 const limiter = new RateLimiter(20, 15 * 60 * 1000);
 
 const registerSchema = z.object({
@@ -35,24 +28,23 @@ const folderSchema = z.object({
   rule: z.enum(["newest", "oldest", "preferred"]).default("newest"),
   preferredPath: z.string().max(1000).default(""),
   schedule: z.enum(["none", "daily", "weekly"]).default("none"),
-  scheduleTime: z.string().regex(/^\d{2}:\d{2}$/).default("03:00"),
+  scheduleTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default("03:00"),
+  scheduleDay: z.number().int().min(0).max(6).default(1),
   minSize: z.number().int().min(0).max(1_000_000_000_000).default(0),
 });
 
 const FOLDER_COLS = `id, company_id AS companyId, label, path, rule,
   preferred_path AS preferredPath, schedule, schedule_time AS scheduleTime,
-  next_run_at AS nextRunAt, min_size AS minSize, created_at AS createdAt`;
+  schedule_day AS scheduleDay, next_run_at AS nextRunAt, min_size AS minSize, created_at AS createdAt`;
 const SCAN_COLS = `id, company_id AS companyId, folder_id AS folderId,
   trigger_kind AS triggerKind, status, scanned, groups_count AS groupsCount,
   wasted_bytes AS wastedBytes, errors, started_at AS startedAt,
   finished_at AS finishedAt`;
-const INVOICE_COLS = `id, company_id AS companyId, code, description,
-  total_cents AS totalCents, paid_cents AS paidCents, currency,
-  created_at AS createdAt`;
 
 export function createApp(deps: AppDeps): Hono {
   const { db, mailer } = deps;
   const app = new Hono();
+  const ctx: RouteCtx = { db, deps, sessionUser, companyOf };
 
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.message }, err.status as 400);
@@ -87,13 +79,18 @@ export function createApp(deps: AppDeps): Hono {
     return company;
   }
 
+  function isHttps(c: { req: { header: (n: string) => string | undefined } }): boolean {
+    return (process.env.APP_URL ?? "").startsWith("https://") ||
+      c.req.header("x-forwarded-proto") === "https";
+  }
+
   function startSession(c: never, userId: string): void {
     const raw = token("ses");
     const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000);
     db.run("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)",
       sha256(raw), userId, expires.toISOString());
     setCookie(c, "talvo_session", raw, {
-      httpOnly: true, sameSite: "Lax", path: "/", expires,
+      httpOnly: true, sameSite: "Lax", path: "/", expires, secure: isHttps(c),
     });
   }
 
@@ -229,16 +226,16 @@ export function createApp(deps: AppDeps): Hono {
     const folder: Folder = {
       id: id("fld"), companyId: company.id, label: body.label, path,
       rule: body.rule, preferredPath: preferred, schedule: body.schedule,
-      scheduleTime: body.scheduleTime,
-      nextRunAt: nextRun(body.schedule, body.scheduleTime),
+      scheduleTime: body.scheduleTime, scheduleDay: body.scheduleDay,
+      nextRunAt: nextRun(body.schedule, body.scheduleTime, new Date(), body.scheduleDay),
       minSize: body.minSize, createdAt: nowIso(),
     };
     db.run(
       `INSERT INTO folders (id, company_id, label, path, rule, preferred_path,
-         schedule, schedule_time, next_run_at, min_size, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         schedule, schedule_time, schedule_day, next_run_at, min_size, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       folder.id, folder.companyId, folder.label, folder.path, folder.rule,
-      folder.preferredPath, folder.schedule, folder.scheduleTime,
+      folder.preferredPath, folder.schedule, folder.scheduleTime, folder.scheduleDay,
       folder.nextRunAt, folder.minSize, folder.createdAt,
     );
     return c.json({ folder }, 201);
@@ -266,17 +263,23 @@ export function createApp(deps: AppDeps): Hono {
         : folder.preferredPath,
       schedule: body.schedule ?? folder.schedule,
       scheduleTime: body.scheduleTime ?? folder.scheduleTime,
+      scheduleDay: body.scheduleDay ?? folder.scheduleDay,
       minSize: body.minSize ?? folder.minSize,
     };
     db.run(
       `UPDATE folders SET label = ?, path = ?, rule = ?, preferred_path = ?,
-         schedule = ?, schedule_time = ?, next_run_at = ?, min_size = ?
+         schedule = ?, schedule_time = ?, schedule_day = ?, next_run_at = ?, min_size = ?
        WHERE id = ?`,
       merged.label, merged.path, merged.rule, merged.preferredPath,
-      merged.schedule, merged.scheduleTime,
-      nextRun(merged.schedule, merged.scheduleTime), merged.minSize, folder.id,
+      merged.schedule, merged.scheduleTime, merged.scheduleDay,
+      nextRun(merged.schedule, merged.scheduleTime, new Date(), merged.scheduleDay),
+      merged.minSize, folder.id,
     );
-    return c.json({ folder: ownFolder(company, folder.id) });
+    const updated = ownFolder(company, folder.id);
+    if (merged.rule !== folder.rule || merged.preferredPath !== folder.preferredPath) {
+      reapplyRule(db, updated);
+    }
+    return c.json({ folder: updated });
   });
 
   app.delete("/api/folders/:id", (c) => {
@@ -355,124 +358,9 @@ export function createApp(deps: AppDeps): Hono {
     return c.json({ item: restoreItem(db, company.id, c.req.param("id")) });
   });
 
-  app.get("/api/report", (c) => {
-    const company = companyOf(sessionUser(c));
-    const totals = db.get<{ scans: number; wasted: number; quarantinedBytes: number; quarantinedItems: number }>(
-      `SELECT (SELECT COUNT(*) FROM scans WHERE company_id = ? AND status = 'done') AS scans,
-         COALESCE((SELECT wasted_bytes FROM scans WHERE company_id = ? AND status = 'done'
-           ORDER BY started_at DESC LIMIT 1), 0) AS wasted,
-         COALESCE((SELECT SUM(size) FROM quarantine_items
-           WHERE company_id = ? AND status = 'quarantined'), 0) AS quarantinedBytes,
-         (SELECT COUNT(*) FROM quarantine_items
-           WHERE company_id = ? AND status = 'quarantined') AS quarantinedItems`,
-      company.id, company.id, company.id, company.id,
-    );
-    const history = db.all(
-      `SELECT scans.id, scans.started_at AS startedAt, scans.groups_count AS groupsCount,
-         scans.wasted_bytes AS wastedBytes, scans.scanned, folders.label AS folderLabel
-       FROM scans JOIN folders ON folders.id = scans.folder_id
-       WHERE scans.company_id = ? AND scans.status = 'done'
-       ORDER BY scans.started_at DESC LIMIT 30`,
-      company.id,
-    );
-    return c.json({ totals, history });
-  });
+  registerReportRoutes(app, ctx);
+  registerBillingRoutes(app, ctx);
 
-  app.get("/api/invoices", (c) => {
-    const company = companyOf(sessionUser(c));
-    const invoices = db.all<Invoice>(
-      `SELECT ${INVOICE_COLS} FROM invoices WHERE company_id = ? ORDER BY created_at DESC`,
-      company.id,
-    ).map((inv) => ({
-      ...inv,
-      balanceCents: inv.totalCents - inv.paidCents,
-      payments: db.all(
-        `SELECT id, provider, amount_cents AS amountCents, installments, status,
-           checkout_url AS checkoutUrl, pix_code AS pixCode, created_at AS createdAt
-         FROM payments WHERE invoice_id = ? ORDER BY created_at DESC`,
-        inv.id,
-      ),
-    }));
-    return c.json({ invoices, planPriceCents: PLAN_PRICE_CENTS });
-  });
-
-  app.post("/api/invoices", (c) => {
-    const company = companyOf(sessionUser(c));
-    const invoice: Invoice = {
-      id: id("inv"), companyId: company.id,
-      code: `TALVO-${new Date().toISOString().slice(0, 7)}`,
-      description: "Plano Empresa — varreduras agendadas e quarentena",
-      totalCents: PLAN_PRICE_CENTS, paidCents: 0, currency: "BRL",
-      createdAt: nowIso(),
-    };
-    db.run(
-      `INSERT INTO invoices (id, company_id, code, description, total_cents,
-         paid_cents, currency, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      invoice.id, invoice.companyId, invoice.code, invoice.description,
-      invoice.totalCents, invoice.paidCents, invoice.currency, invoice.createdAt,
-    );
-    return c.json({ invoice }, 201);
-  });
-
-  app.post("/api/invoices/:id/pay", async (c) => {
-    const company = companyOf(sessionUser(c));
-    const invoice = db.get<Invoice>(
-      `SELECT ${INVOICE_COLS} FROM invoices WHERE id = ? AND company_id = ?`,
-      c.req.param("id"), company.id,
-    );
-    if (!invoice) throw new HttpError(404, "Fatura não encontrada.");
-    const body = z.object({
-      provider: z.enum(["pix", "stripe", "mercadopago"]),
-      amountCents: z.number().int().positive(),
-      installments: z.number().int().min(1).max(12).default(1),
-    }).parse(await c.req.json());
-    const payment = await createPayment(
-      db, company, invoice, body.provider, body.amountCents, body.installments,
-      deps.paymentEnv ?? paymentEnvFromProcess(), deps.fetchFn ?? fetch,
-    );
-    return c.json({ payment }, 201);
-  });
-
-  app.post("/api/webhooks/stripe", async (c) => {
-    const secret = process.env.STRIPE_WEBHOOK_SECRET;
-    if (!secret) throw new HttpError(503, "Webhook Stripe não configurado.");
-    const payload = await c.req.text();
-    if (!verifyStripeSignature(payload, c.req.header("stripe-signature") ?? "", secret)) {
-      throw new HttpError(401, "Assinatura inválida.");
-    }
-    const event = JSON.parse(payload) as {
-      id?: string; type?: string;
-      data?: { object?: { metadata?: { payment_id?: string } } };
-    };
-    if (event.id && recordWebhook(db, "stripe", event.id) &&
-        event.type === "checkout.session.completed") {
-      const paymentId = event.data?.object?.metadata?.payment_id;
-      if (paymentId) markPaymentPaid(db, paymentId);
-    }
-    return c.json({ received: true });
-  });
-
-  app.post("/api/webhooks/mercadopago", async (c) => {
-    const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
-    if (!secret) throw new HttpError(503, "Webhook Mercado Pago não configurado.");
-    const body = await c.req.json().catch(() => ({})) as {
-      id?: number | string; type?: string; data?: { id?: string };
-    };
-    const dataId = String(body.data?.id ?? c.req.query("data.id") ?? "");
-    const ok = verifyMpSignature(
-      c.req.header("x-signature") ?? "", secret, dataId,
-      c.req.header("x-request-id") ?? "",
-    );
-    if (!ok) throw new HttpError(401, "Assinatura inválida.");
-    const eventId = String(body.id ?? dataId);
-    if (recordWebhook(db, "mercadopago", eventId) && body.type === "payment" && dataId) {
-      const payment = db.get<{ id: string }>(
-        "SELECT id FROM payments WHERE external_id = ?", dataId,
-      );
-      if (payment) markPaymentPaid(db, payment.id);
-    }
-    return c.json({ received: true });
-  });
 
   app.use("/*", serveStatic({ root: "./dist-web" }));
   app.get("/*", serveStatic({ path: "./dist-web/index.html" }));

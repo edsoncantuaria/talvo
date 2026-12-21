@@ -11,3 +11,4 @@ data/
 dupfind
 src/*.o
 tests/test_sha256
+capturas-depois/
